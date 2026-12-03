@@ -94,6 +94,28 @@ Ameki has no accounts, analytics or trackers. Preferences, saved places and cach
 
 Weather and geocoding services handle requests under their own privacy policies. Open-Meteo describes its request logging in its [privacy policy](https://open-meteo.com/en/terms#privacy).
 
+## FAQ
+
+**Is there an open source Android weather app with good widgets and no ads?**
+Ameki. It is free software (GPL-3.0), built around five resizable home-screen widgets, with no
+ads, analytics, trackers or account.
+
+**Does it work without Google Play Services?**
+Yes. Forecasts come from Open-Meteo, and the app does not require Google Play Services, so it runs
+on de-Googled phones. Install the APK from GitHub Releases; F-Droid is planned.
+
+**Is there a widget that shows rain in the next two hours?**
+The Rain widget shows precipitation for the next two hours in 15-minute steps, where the data
+source covers your location.
+
+**Can I use Google's WeatherNext 3 forecasts on Android?**
+Only in a build you make yourself with your own Google Maps Platform key: Ameki can read the Google
+Weather API, which Google says now uses WeatherNext 3 in part. Public builds leave it off because
+of the API's terms, see [Google Weather and WeatherNext 3](#google-weather-and-weathernext-3).
+
+**Does it need my location?**
+No. Search for a city instead. With location permission, widgets can follow you when you travel.
+
 ## Building
 
 Requirements: JDK 21 and the Android SDK (compileSdk 37). Use the checked-in Gradle wrapper. Set `ANDROID_HOME` to your SDK directory, or set `sdk.dir` in an untracked `local.properties` file.
