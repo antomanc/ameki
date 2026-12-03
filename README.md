@@ -33,7 +33,7 @@ The app uses Material You colours and adapts to phones, tablets and foldable scr
 - Precipitation, wind and humidity charts, plus UV, pressure, visibility, sunrise, sunset and moon phase when available.
 - Saved places and optional current location. Wider screens show the place list beside the forecast.
 - Light and dark themes, wallpaper colours, configurable units and 12/24-hour time.
-- English and Italian for the app and widgets, following the system language. Android 13 and later also expose the app language in system settings.
+- English, Italian and French for the app and widgets, following the system language. Android 13 and later also expose the app language in system settings.
 - TalkBack labels, with no ads, analytics or account registration.
 
 ## Widgets
