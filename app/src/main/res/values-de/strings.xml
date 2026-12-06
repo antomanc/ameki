@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_places">Orte</string>
+    <string name="shortcut_refresh">Wetter aktualisieren</string>
+    <string name="shortcut_widget">Kompaktes Widget hinzufügen</string>
+</resources>

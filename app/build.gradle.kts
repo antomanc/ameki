@@ -15,7 +15,7 @@ android {
     buildFeatures { buildConfig = true }
 
     androidResources {
-        localeFilters += listOf("en", "it", "fr")
+        localeFilters += listOf("en", "it", "fr", "es", "de", "pt-rBR")
     }
 
     signingConfigs {

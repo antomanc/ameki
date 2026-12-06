@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">Compacto</string>
+    <string name="widget_compact_desc">A temperatura no mostrador, de relance</string>
+    <string name="widget_hourly_name">Por hora</string>
+    <string name="widget_hourly_desc">Agora e as próximas horas, com chuva</string>
+    <string name="widget_daily_name">Diário</string>
+    <string name="widget_daily_desc">Os próximos dias com mínima e máxima</string>
+    <string name="widget_complete_name">Completo</string>
+    <string name="widget_complete_desc">Agora, as próximas horas e os próximos dias</string>
+    <string name="widget_no_place">Abra o Ameki para escolher um local</string>
+    <string name="widget_place_gone">Este local foi removido. Toque para escolher outro.</string>
+    <string name="widget_loading">Buscando a previsão…</string>
+    <string name="widget_offline">Off-line. Toque para abrir o Ameki.</string>
+    <string name="widget_key_problem">Verifique sua chave do Google no Ameki</string>
+    <string name="widget_access_denied">O Google Weather não está disponível para esta chave. Toque para abrir o Ameki.</string>
+    <string name="widget_quota">Limite diário atingido. Toque para abrir o Ameki.</string>
+    <string name="widget_unsupported">Sem previsão para este local. Toque para abrir o Ameki.</string>
+    <string name="widget_failed">Não foi possível carregar a previsão. Toque para abrir o Ameki.</string>
+    <string name="widget_partial">Dados insuficientes para este widget. Toque para abrir o Ameki.</string>
+    <string name="widget_no_location">Localização indisponível. Toque para corrigir.</string>
+    <string name="widget_high_low">↑%1$s ↓%2$s</string>
+    <string name="widget_high_low_cd">Máxima %1$s, mínima %2$s</string>
+    <string name="widget_hour_cd">%1$s, %2$s. Toque para ver detalhes.</string>
+    <string name="widget_day_cd">%1$s, máxima %2$s, mínima %3$s. Toque para ver detalhes.</string>
+    <string name="widget_refresh_cd">%1$s. Toque para atualizar.</string>
+    <string name="config_title">Widget</string>
+    <string name="config_place">Local</string>
+    <string name="config_place_first">Primeiro local do app</string>
+    <string name="config_add_place">Adicionar um local</string>
+    <string name="config_style">Estilo</string>
+    <string name="style_dynamic">Cores do plano de fundo</string>
+    <string name="style_dark">Escuro</string>
+    <string name="style_transparent">Transparente</string>
+    <string name="config_opacity">Fundo %1$d%%</string>
+    <string name="config_scrim">Camada escura %1$d%%</string>
+    <string name="config_scrim_hint">Um fundo escuro mínimo mantém o texto legível.</string>
+    <string name="config_background_hint">Os widgets só acompanham sua localização atual se você permitir a localização em segundo plano.</string>
+    <string name="config_open_settings">Abrir configurações</string>
+    <string name="config_save">Salvar</string>
+    <string name="config_cancel">Cancelar</string>
+    <string name="widget_rain_name">Chuva</string>
+    <string name="widget_rain_desc">Vai chover nas próximas duas horas?</string>
+    <!-- Illustrative text in the static widget-picker previews. -->
+    <string name="preview_condition">Parcialmente nublado</string>
+    <string name="preview_rain_soon">Chuva em 30 min</string>
+    <string name="preview_now">Agora</string>
+    <string name="preview_today">Hoje</string>
+    <string name="preview_tomorrow">Amanhã</string>
+    <string name="preview_later">Próximos dias</string>
+    <string name="preview_hours">Agora 15°  12 16°  13 17°  14 17°</string>
+    <string name="preview_today_range">Hoje    9°  ——  18°</string>
+    <string name="preview_tomorrow_range">Amanhã    10°  ——  15°</string>
+</resources>
