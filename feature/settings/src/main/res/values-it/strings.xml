@@ -41,6 +41,9 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_body">Niente account, niente tracciamento, niente statistiche. La tua posizione resta sul telefono e viene inviata, arrotondata a circa 1 km, solo alla fonte meteo.</string>
     <string name="source_code">Codice sorgente</string>
+    <string name="section_other_apps">Altre app dello stesso autore</string>
+    <string name="other_app_tameki">Spese e abbonamenti, tutto sul telefono</string>
+    <string name="other_app_kateki">Calorie e macro dalle tabelle nutrizionali</string>
     <string name="key_guide_title">Crea la tua key Google gratuita</string>
     <string name="key_step_1">Apri Google Cloud e crea un progetto.</string>
     <string name="key_step_2">Attiva la fatturazione. Nella fascia gratuita non paghi, ma Google la richiede.</string>

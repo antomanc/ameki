@@ -13,7 +13,7 @@ Routes live in `app` (`MainActivity.kt`, `NavHost`): onboarding, home, places, s
 | Place pane | Scrolling cards for one place (see below); pull to refresh | Home, swipe between places | feature/home `PlaceWeatherPane.kt` |
 | Day page | One day in detail with predictive-back transition: day chips, header, interactive Bezier temperature chart with now marker, hour rows | Tap a day in **10 days** or an hour in **Next hours**; widget taps | feature/home `DayPage.kt` |
 | Places | Search for a city (with clear button), use my location, swipe-to-delete with undo, reorder, rename, local time & min/max preview | Home top bar | feature/locations `LocationsScreen.kt`, `PlaceSearch.kt` |
-| Settings | Grouped cards with inline segmented controls (temperature, theme, time format), weather source, update interval, follow me with widgets, units, about | Home top bar | feature/settings `SettingsScreen.kt` |
+| Settings | Grouped cards with inline segmented controls (temperature, theme, time format), weather source, update interval, follow me with widgets, units, about, other apps by the author (Tameki, Kateki on GitHub) | Home top bar | feature/settings `SettingsScreen.kt` |
 | Google key setup | Guide to get and check a Google key, with package name and SHA-1 to copy | Settings, source Google; error cards' "Fix it" | feature/settings `GoogleKeySetup.kt` |
 | Update available | AlertDialog when a newer GitHub Release exists; View opens Releases/latest; View/Later/dismiss suppress that version on cold start | Cold start after onboarding (throttled) or Settings → About → Check for updates (force) | feature/settings `UpdateAvailableDialog` / `openAmekiReleases`; `ReleaseUpdateChecker` in core/data; cold start in `MainActivity` |
 

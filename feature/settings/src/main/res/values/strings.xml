@@ -41,6 +41,9 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_body">No accounts, no tracking, no analytics. Your location stays on the phone and is sent, rounded to about 1 km, only to the weather source.</string>
     <string name="source_code">Source code</string>
+    <string name="section_other_apps">Other apps by the author</string>
+    <string name="other_app_tameki">Expenses and subscriptions, all on your phone</string>
+    <string name="other_app_kateki">Calories and macros from real food tables</string>
     <!-- Google key guide -->
     <string name="key_guide_title">Get your free Google key</string>
     <string name="key_step_1">Open Google Cloud and create a project.</string>
