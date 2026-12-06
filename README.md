@@ -4,27 +4,32 @@
 
 あめき · 雨木
 
-Weather for your home screen.
+An open source weather app for Android, built around Material You home-screen widgets.<br>
+Five resizable widgets, including one for rain in the next two hours. No ads, no account, no Google Play Services.
 
+[![Downloads](https://img.shields.io/endpoint?url=https://antomanc.github.io/stats/badges/ameki.json)](https://antomanc.github.io/stats/)
+[![Release](https://img.shields.io/github/v/release/antomanc/ameki?label=release)](https://github.com/antomanc/ameki/releases/latest)
 [![CI](https://github.com/antomanc/ameki/actions/workflows/ci.yml/badge.svg)](https://github.com/antomanc/ameki/actions/workflows/ci.yml)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#installation)
 [![Licence: GPL-3.0](https://img.shields.io/badge/Licence-GPL--3.0-blue)](LICENSE)
 
-[Features](#features) · [Widgets](#widgets) · [Build](#building) · [Contribute](#contributing)
+**[Download the APK](https://github.com/antomanc/ameki/releases/latest)** · [Get updates with Obtainium](#installation)
+
+[Features](#features) · [Widgets](#widgets) · [Privacy](#privacy) · [FAQ](#faq) · [Build](#building) · [Contribute](#contributing)
 
 </div>
-
-Ameki is an open source Android weather app built around home-screen widgets. Check the temperature and the next few hours without opening the app. Open it for a ten-day forecast, a closer look at a day, or another place.
-
-Forecasts come from Open-Meteo, with no account or API key required. The codebase also includes an optional Google Weather API source, giving local builds access to Google's forecasts, now powered in part by WeatherNext 3. See [Google Weather and WeatherNext 3](#google-weather-and-weathernext-3) for availability and build instructions.
-
-The app uses Material You colours and adapts to phones, tablets and foldable screens.
 
 <p align="center">
   <img src="docs/screenshots/home-light.png" width="230" alt="Ameki in light theme, showing the temperature dial and hourly forecast">
   <img src="docs/screenshots/home-dark.png" width="230" alt="Ameki in dark theme, showing the temperature dial and hourly forecast">
   <img src="docs/screenshots/day-detail.png" width="230" alt="A day forecast with hourly temperatures, rain probability and wind">
 </p>
+
+Ameki is an open source Android weather app built around home-screen widgets. Check the temperature and the next few hours without opening the app. Open it for a ten-day forecast, a closer look at a day, or another place.
+
+Forecasts come from Open-Meteo, with no account or API key required. The codebase also includes an optional Google Weather API source, giving local builds access to Google's forecasts, now powered in part by WeatherNext 3. See [Google Weather and WeatherNext 3](#google-weather-and-weathernext-3) for availability and build instructions.
+
+The app uses Material You colours and adapts to phones, tablets and foldable screens.
 
 ## Features
 
@@ -56,7 +61,13 @@ Offline, cached forecasts remain available with their update time, within the so
 
 ## Installation
 
-Ameki requires Android 12 (API 31) or later. Download the signed APK from [GitHub Releases](https://github.com/antomanc/ameki/releases/latest), or build from source using the instructions below. GitHub also provides the source archive for each release. F-Droid distribution is planned, and the app does not require Google Play Services.
+Ameki requires Android 12 (API 31) or later and does not require Google Play Services.
+
+- **GitHub Releases:** download the signed APK from the [latest release](https://github.com/antomanc/ameki/releases/latest) and open it. Each release also lists a `SHA256SUMS` file and the source archive.
+- **Obtainium:** to get updates automatically, add `https://github.com/antomanc/ameki` to [Obtainium](https://github.com/ImranR98/Obtainium).
+- **From source:** see [Building](#building).
+
+F-Droid distribution is planned. In Settings, *Check for updates* looks for a newer release on GitHub. Download counts for all releases are on the [stats page](https://antomanc.github.io/stats/).
 
 On first launch, search for a city or allow approximate location. Add widgets through your launcher's widget picker and configure each one for the place you want to follow.
 
@@ -116,6 +127,21 @@ of the API's terms, see [Google Weather and WeatherNext 3](#google-weather-and-w
 **Does it need my location?**
 No. Search for a city instead. With location permission, widgets can follow you when you travel.
 
+**How often do the widgets update?**
+Every 30 minutes by default. With Open-Meteo you can pick from 15 to 180 minutes in Settings.
+Android may delay background work to save battery. Offline, widgets keep showing the last
+forecast with its update time.
+
+**Is there an iPhone version?**
+No. Ameki is Android only (Android 12 or later).
+
+**Which languages does it support?**
+English, Italian and French, following the system language.
+
+**How do I install it and get updates?**
+Download the APK from [GitHub Releases](https://github.com/antomanc/ameki/releases/latest), or add
+the repository to Obtainium to be told about new versions. See [Installation](#installation).
+
 ## Building
 
 Requirements: JDK 21 and the Android SDK (compileSdk 37). Use the checked-in Gradle wrapper. Set `ANDROID_HOME` to your SDK directory, or set `sdk.dir` in an untracked `local.properties` file.
@@ -163,7 +189,7 @@ widget              Glance widgets and their configuration
 
 To add a data source, write a module that implements `WeatherSource` and register it in `SourceRegistry`. The UI hides sections the source does not support.
 
-Product scope is in [PRODUCT.md](PRODUCT.md). Decisions and vocabulary are recorded in [docs/adr](docs/adr) and [GLOSSARY.md](GLOSSARY.md).
+Product scope is in [PRODUCT.md](PRODUCT.md). Decisions and vocabulary are recorded in [docs/adr](docs/adr) and [GLOSSARY.md](GLOSSARY.md). [llms.txt](llms.txt) is a short summary for language models.
 
 ## Contributing
 
@@ -171,7 +197,7 @@ Product scope is in [PRODUCT.md](PRODUCT.md). Decisions and vocabulary are recor
 
 For a substantial change, open an issue first to discuss scope. Keep pull requests focused and run the build, tests and lint commands above. UI changes should include screenshots and a check on a running device or emulator. Widget changes should cover more than one size.
 
-Translations live in each module's `res/values/strings.xml` (English) and `res/values-it/strings.xml` (Italian).
+Translations live in each module's `res/values/strings.xml` (English), `res/values-it/strings.xml` (Italian) and `res/values-fr/strings.xml` (French).
 
 ## Credits
 
@@ -179,6 +205,13 @@ Translations live in each module's `res/values/strings.xml` (English) and `res/v
 - Typeface: [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) (OFL).
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Sibling apps
+
+Ameki has two sibling apps by the same author. They are also local-first, need no account and are licensed under GPL-3.0.
+
+- [Tameki](https://github.com/antomanc/tameki): expenses and subscriptions, with what is left to spend this month and the costs worth cutting.
+- [Kateki](https://github.com/antomanc/kateki): a calorie and macro tracker. Type, say or photograph a meal, and the numbers come from food tables.
 
 ## Licence
 
