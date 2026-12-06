@@ -1,0 +1,6 @@
+- Tap or drag across hourly charts to inspect temperature, rain, wind, humidity and UV.
+- The day view supports Android predictive back.
+- The home dial shows daily lows and highs; hourly forecasts mark sunrise and sunset.
+- Detail cards show wind direction, pressure, daylight and moon phase.
+- Saved places show local time and highs/lows; swipe to remove, with undo.
+- Settings are regrouped, with temperature, theme and time format on screen.

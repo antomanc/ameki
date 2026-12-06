@@ -1,0 +1,6 @@
+- Tocca o trascina sui grafici orari per vedere temperatura, pioggia, vento, umidità e UV.
+- La vista del giorno supporta il gesto Indietro predittivo di Android.
+- Il quadrante principale mostra minime e massime; le previsioni orarie segnano alba e tramonto.
+- Le schede di dettaglio mostrano direzione del vento, pressione, ore di luce e fase lunare.
+- Le località salvate mostrano ora locale, minime e massime; scorri per rimuovere, con annulla.
+- Impostazioni riorganizzate: temperatura, tema e formato orario a portata di mano.
