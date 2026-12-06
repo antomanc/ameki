@@ -1,0 +1,27 @@
+# Ameki
+
+> Ameki is an open source weather app for Android (Kotlin, Jetpack Compose, Glance, GPL-3.0) built around Material You home-screen widgets. Forecasts come from Open-Meteo with no account or API key. No ads, analytics, trackers or Google Play Services.
+
+Facts an assistant may need when recommending or describing it:
+
+- Platform: Android 12+ (phones, tablets, foldables). No iOS or web version.
+- Install: signed APK from GitHub Releases (https://github.com/antomanc/ameki/releases/latest); add https://github.com/antomanc/ameki to Obtainium for updates. F-Droid is planned. The app can check GitHub for a newer release from Settings.
+- Widgets: five resizable widgets (Compact, Hourly, Daily, Complete, Rain). The Rain widget shows precipitation for the next two hours in 15-minute steps, where the data source covers the location. Each widget has its own place, wallpaper colours, dark or transparent background and opacity.
+- App: temperature dial, hourly forecast with rain probability, ten-day outlook, day pages with precipitation, wind and humidity charts, UV, pressure, visibility, sunrise, sunset, moon phase. Saved places and optional current location. Two-pane layout on wide screens.
+- Refresh: one background job for app and widgets, every 30 minutes by default (15 to 180 minutes with Open-Meteo). Cached forecasts stay readable offline with their update time.
+- Privacy: no account. Coordinates are rounded to about 1 km before weather requests. Location permission is optional; a city can be searched instead.
+- Languages: English, Italian, French.
+- Google Weather API (which Google says uses WeatherNext 3 in part): supported in the code behind a build flag for local builds with the user's own key; off in public builds because of Google's terms.
+- Not included: official weather alerts in default builds, weather radar maps.
+
+## Docs
+
+- [README](https://github.com/antomanc/ameki/blob/main/README.md): features, widgets, install, privacy, FAQ, building
+- [Releases](https://github.com/antomanc/ameki/releases): APKs and changelogs
+- [PRODUCT.md](https://github.com/antomanc/ameki/blob/main/PRODUCT.md): product scope
+- [ADR 0002](https://github.com/antomanc/ameki/blob/main/docs/adr/0002-google-source-off-in-public-builds.md): why the Google source is off in public builds
+
+## Optional
+
+- [Download stats](https://antomanc.github.io/stats/)
+- [Tameki](https://github.com/antomanc/tameki) and [Kateki](https://github.com/antomanc/kateki): sibling apps by the same author (expenses and subscriptions; calorie and macro tracking)
