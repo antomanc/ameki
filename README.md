@@ -180,6 +180,13 @@ Translations live in each module's `res/values/strings.xml` (English) and `res/v
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Sibling apps
+
+Ameki has two sibling apps by the same author. They are also local-first, need no account and are licensed under GPL-3.0.
+
+- [Tameki](https://github.com/antomanc/tameki): expenses and subscriptions, with what is left to spend this month and the costs worth cutting.
+- [Kateki](https://github.com/antomanc/kateki): a calorie and macro tracker. Type, say or photograph a meal, and the numbers come from food tables.
+
 ## Licence
 
 Ameki is licensed under [GPL-3.0](LICENSE). Weather data, fonts and icons retain their respective licences.
