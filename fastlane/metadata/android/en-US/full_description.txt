@@ -7,6 +7,6 @@ Features:
 * Saved places and optional current location
 * Widgets that adapt to their size, each with its own place, colours and background
 * Material You colours, light and dark themes, phones, tablets and foldables
-* Configurable units and 12/24-hour time, in English and Italian
+* Configurable units and 12/24-hour time, in English, Italian, French, Spanish, German and Portuguese
 
 Forecasts come from Open-Meteo, with no account or API key. No ads, no analytics, no Google Play Services.

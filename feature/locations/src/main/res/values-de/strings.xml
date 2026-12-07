@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places_title">Orte</string>
+    <string name="back">Zurück</string>
+    <string name="search_city">Nach einer Stadt suchen</string>
+    <string name="search_failed">Die Suche funktioniert gerade nicht. Prüfe deine Verbindung.</string>
+    <string name="search_empty">Keine Orte gefunden.</string>
+    <string name="use_my_location">Meinen Standort verwenden</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="remove">Entfernen</string>
+    <string name="locating">Standort wird ermittelt…</string>
+    <string name="place_removed">Ort entfernt</string>
+    <string name="undo">Rückgängig</string>
+    <string name="rename">Ort umbenennen</string>
+    <string name="place_label">Name (zum Beispiel Zuhause)</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="retry_location">Meinen Standort aktualisieren</string>
+    <string name="location_permission_denied">Der Standortzugriff ist aus. Such nach einer Stadt oder aktiviere den Standort in den Android-Einstellungen.</string>
+    <string name="location_failed">Dein Standort ist nicht verfügbar. Prüfe, ob der Standort an ist, und versuch es noch einmal oder such nach einer Stadt.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="place_actions">Aktionen für %1$s</string>
+    <string name="clear_search">Suche löschen</string>
+    <string name="reorder_place">Ziehen, um %1$s zu verschieben</string>
+    <string name="places_empty_hint">Such oben, um deine Lieblingsstädte hinzuzufügen.</string>
+</resources>

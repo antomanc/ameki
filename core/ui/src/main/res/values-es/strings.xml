@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Conditions -->
+    <string name="cond_clear">Despejado</string>
+    <string name="cond_clear_day">Soleado</string>
+    <string name="cond_mostly_clear">Mayormente despejado</string>
+    <string name="cond_partly_cloudy">Parcialmente nublado</string>
+    <string name="cond_mostly_cloudy">Mayormente nublado</string>
+    <string name="cond_cloudy">Nublado</string>
+    <string name="cond_fog">Niebla</string>
+    <string name="cond_windy">Ventoso</string>
+    <string name="cond_drizzle">Llovizna</string>
+    <string name="cond_light_rain">Lluvia débil</string>
+    <string name="cond_rain">Lluvia</string>
+    <string name="cond_heavy_rain">Lluvia fuerte</string>
+    <string name="cond_showers">Chubascos</string>
+    <string name="cond_freezing_rain">Lluvia helada</string>
+    <string name="cond_sleet">Aguanieve</string>
+    <string name="cond_light_snow">Nieve débil</string>
+    <string name="cond_snow">Nieve</string>
+    <string name="cond_heavy_snow">Nevada fuerte</string>
+    <string name="cond_snow_showers">Chubascos de nieve</string>
+    <string name="cond_hail">Granizo</string>
+    <string name="cond_thunderstorm">Tormenta</string>
+    <string name="cond_unknown">Sin datos</string>
+
+    <!-- Shared labels -->
+    <string name="now">Ahora</string>
+    <string name="today">Hoy</string>
+    <string name="feels_like">Sensación de %1$s</string>
+    <string name="high_low">%1$s / %2$s</string>
+    <string name="updated_at">Actualizado %1$s</string>
+    <string name="updated_stale">Últimos datos %1$s</string>
+    <string name="current_location">Ubicación actual</string>
+    <string name="rain_chance">%1$d%% de probabilidad de lluvia</string>
+    <string name="cd_temperature_dial">Temperatura %1$s, mínima %2$s, máxima %3$s. %4$s</string>
+    <string name="attribution_open_meteo">Datos meteorológicos de Open-Meteo.com (CC BY 4.0)</string>
+    <string name="attribution_google">Fuente: incluye datos meteorológicos de Google</string>
+
+    <!-- Rain nowcast -->
+    <string name="rain_none_short">Sin lluvia en las próximas 2 horas</string>
+    <string name="rain_now_short">Llueve ahora</string>
+    <string name="rain_stops_short">Deja de llover en %1$d min</string>
+    <string name="rain_starts_short">Lluvia en %1$d min</string>
+    <string name="rain_likely_short">Lluvia hacia las %1$s</string>
+    <!-- Rain outlook: short for widgets, full sentences for the app (ForecastView.rainText). -->
+    <string name="rain_unavailable_short">Datos de lluvia no disponibles</string>
+    <string name="rain_none">No se espera lluvia en las próximas dos horas</string>
+    <string name="rain_now">Está lloviendo</string>
+    <string name="rain_starts">Empieza a llover en unos %1$d min</string>
+    <string name="rain_stops">Deja de llover en unos %1$d min</string>
+    <string name="rain_likely">Probable lluvia hacia las %1$s</string>
+    <string name="rain_unavailable">Previsión de lluvia a corto plazo no disponible</string>
+</resources>

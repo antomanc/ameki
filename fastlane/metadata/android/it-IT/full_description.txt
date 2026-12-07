@@ -7,6 +7,6 @@ Funzioni:
 * Luoghi salvati e posizione attuale facoltativa
 * Widget che si adattano alla dimensione, ognuno con il suo luogo, colori e sfondo
 * Colori Material You, tema chiaro e scuro, telefoni, tablet e pieghevoli
-* Unità e formato 12/24 ore configurabili, in italiano e inglese
+* Unità e formato 12/24 ore configurabili, in italiano, inglese, francese, spagnolo, tedesco e portoghese
 
 Le previsioni arrivano da Open-Meteo, senza account né chiave API. Niente pubblicità, niente analytics, niente Google Play Services.

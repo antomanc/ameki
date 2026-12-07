@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Conditions -->
+    <string name="cond_clear">Klar</string>
+    <string name="cond_clear_day">Sonnig</string>
+    <string name="cond_mostly_clear">Überwiegend klar</string>
+    <string name="cond_partly_cloudy">Teilweise bewölkt</string>
+    <string name="cond_mostly_cloudy">Überwiegend bewölkt</string>
+    <string name="cond_cloudy">Bewölkt</string>
+    <string name="cond_fog">Nebel</string>
+    <string name="cond_windy">Windig</string>
+    <string name="cond_drizzle">Nieselregen</string>
+    <string name="cond_light_rain">Leichter Regen</string>
+    <string name="cond_rain">Regen</string>
+    <string name="cond_heavy_rain">Starker Regen</string>
+    <string name="cond_showers">Schauer</string>
+    <string name="cond_freezing_rain">Gefrierender Regen</string>
+    <string name="cond_sleet">Schneeregen</string>
+    <string name="cond_light_snow">Leichter Schneefall</string>
+    <string name="cond_snow">Schnee</string>
+    <string name="cond_heavy_snow">Starker Schneefall</string>
+    <string name="cond_snow_showers">Schneeschauer</string>
+    <string name="cond_hail">Hagel</string>
+    <string name="cond_thunderstorm">Gewitter</string>
+    <string name="cond_unknown">Keine Daten</string>
+
+    <!-- Shared labels -->
+    <string name="now">Jetzt</string>
+    <string name="today">Heute</string>
+    <string name="feels_like">Gefühlt %1$s</string>
+    <string name="high_low">%1$s / %2$s</string>
+    <string name="updated_at">Aktualisiert %1$s</string>
+    <string name="updated_stale">Letzte Daten %1$s</string>
+    <string name="current_location">Aktueller Standort</string>
+    <string name="rain_chance">%1$d%% Regenwahrscheinlichkeit</string>
+    <string name="cd_temperature_dial">Temperatur %1$s, Minimum %2$s, Maximum %3$s. %4$s</string>
+    <string name="attribution_open_meteo">Wetterdaten von Open-Meteo.com (CC BY 4.0)</string>
+    <string name="attribution_google">Quelle: enthält Wetterdaten von Google</string>
+
+    <!-- Rain nowcast -->
+    <string name="rain_none_short">Kein Regen in den nächsten 2 Stunden</string>
+    <string name="rain_now_short">Es regnet</string>
+    <string name="rain_stops_short">Regen hört in %1$d Min. auf</string>
+    <string name="rain_starts_short">Regen in %1$d Min.</string>
+    <string name="rain_likely_short">Regen gegen %1$s</string>
+    <!-- Rain outlook: short for widgets, full sentences for the app (ForecastView.rainText). -->
+    <string name="rain_unavailable_short">Keine Regendaten verfügbar</string>
+    <string name="rain_none">In den nächsten zwei Stunden wird kein Regen erwartet</string>
+    <string name="rain_now">Es regnet gerade</string>
+    <string name="rain_starts">Regen beginnt in etwa %1$d Min.</string>
+    <string name="rain_stops">Regen hört in etwa %1$d Min. auf</string>
+    <string name="rain_likely">Regen wahrscheinlich gegen %1$s</string>
+    <string name="rain_unavailable">Kurzfristige Regenvorhersage nicht verfügbar</string>
+</resources>

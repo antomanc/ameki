@@ -1,0 +1,12 @@
+Ameki ist eine quelloffene Wetter-App, die um die Widgets auf dem Startbildschirm herum gebaut ist. Du siehst die Temperatur und die nächsten Stunden, ohne die App zu öffnen. Öffne sie für die 10-Tage-Vorhersage, die Details eines Tages oder einen anderen Ort.
+
+Funktionen:
+* Aktuelles Wetter mit Temperaturskala, gefühlter Temperatur sowie Tiefst- und Höchstwerten
+* Stündliche Vorhersage mit Regenwahrscheinlichkeit, zehn Tage und Tagesseiten zum Wischen
+* Diagramme für Niederschlag, Wind und Luftfeuchte, dazu UV, Luftdruck, Sicht, Sonnenaufgang, Sonnenuntergang und Mondphase
+* Gespeicherte Orte und optional der aktuelle Standort
+* Widgets, die sich ihrer Größe anpassen, jedes mit eigenem Ort, eigenen Farben und eigenem Hintergrund
+* Material-You-Farben, helles und dunkles Design, Smartphones, Tablets und Foldables
+* Einstellbare Einheiten und 12/24-Stunden-Format, auf Deutsch, Englisch, Italienisch, Französisch, Spanisch und Portugiesisch
+
+Die Vorhersagen kommen von Open-Meteo, ohne Konto und ohne API-Schlüssel. Keine Werbung, keine Analysen, keine Google Play Services.

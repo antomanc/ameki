@@ -1,0 +1,12 @@
+O Ameki é um app de previsão do tempo de código aberto feito em torno dos widgets da tela inicial. Veja a temperatura e as próximas horas sem abrir o app. Abra-o para a previsão de dez dias, os detalhes de um dia ou outro local.
+
+Recursos:
+* Condições atuais com mostrador de temperatura, sensação térmica e mínimas e máximas do dia
+* Previsão por hora com chance de chuva, dez dias e páginas de cada dia para deslizar
+* Gráficos de precipitação, vento e umidade, além de UV, pressão, visibilidade, nascer e pôr do sol e fase da lua
+* Locais salvos e localização atual opcional
+* Widgets que se adaptam ao tamanho, cada um com seu local, suas cores e seu fundo
+* Cores do Material You, temas claro e escuro, celulares, tablets e dobráveis
+* Unidades e formato de 12/24 horas configuráveis, em português, inglês, italiano, francês, espanhol e alemão
+
+As previsões vêm do Open-Meteo, sem conta nem chave de API. Sem anúncios, sem análises, sem Google Play Services.

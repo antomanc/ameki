@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_welcome_body">Das Wetter dort, wo du am häufigsten hinschaust: auf deinem Startbildschirm. Schöne Widgets, ehrliche Vorhersagen, nichts einzurichten.</string>
+    <string name="ob_start">Los geht’s</string>
+    <string name="ob_continue">Weiter</string>
+    <string name="ob_source_title">Woher soll die Vorhersage kommen?</string>
+    <string name="ob_source_body">Du kannst das jederzeit in den Einstellungen ändern.</string>
+    <string name="ob_source_om">Open-Meteo</string>
+    <string name="ob_source_om_body">Kostenlos, nichts einzurichten. Sofort bereit.</string>
+    <string name="ob_source_google">Google</string>
+    <string name="ob_source_google_body">Die Vorhersagen von Google. Braucht deinen eigenen kostenlosen API-Schlüssel; wir führen dich Schritt für Schritt durch.</string>
+    <string name="ob_location_title">Wo bist du?</string>
+    <string name="ob_location_body">Nutze deinen Standort für das Wetter vor Ort oder wähle eine Stadt.</string>
+    <string name="ob_use_location">Meinen Standort verwenden</string>
+    <string name="ob_location_privacy">Ein ungefährer Standort reicht. Er bleibt auf deinem Handy und wird nur gerundet an die Wetterquelle gesendet.</string>
+    <string name="ob_or_search">Oder nach einer Stadt suchen</string>
+    <string name="ob_widget_title">Auf den Startbildschirm damit</string>
+    <string name="ob_widget_body">Die Widgets sind das Beste an Ameki. Füge jetzt eins hinzu; vier weitere findest du in der Widget-Liste deines Launchers.</string>
+    <string name="ob_widget_place">Dein Ort</string>
+    <string name="ob_add_widget">Widget hinzufügen</string>
+    <string name="ob_later">Vielleicht später</string>
+    <string name="ob_widget_manual">Halte den Startbildschirm gedrückt, tippe auf Widgets und such nach Ameki.</string>
+    <string name="ob_finish">Fertig</string>
+    <string name="ob_locating">Standort wird ermittelt…</string>
+    <string name="ob_choose_later">Stadt später auswählen</string>
+    <string name="ob_back">Zurück</string>
+    <string name="ob_step_of">Schritt %1$d von %2$d</string>
+</resources>

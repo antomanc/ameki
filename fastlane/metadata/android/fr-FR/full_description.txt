@@ -1,0 +1,12 @@
+Ameki est une application météo open source pensée pour les widgets de l'écran d'accueil. Consultez la température et les prochaines heures sans ouvrir l'application. Ouvrez-la pour les prévisions à dix jours, le détail d'une journée ou un autre lieu.
+
+Fonctionnalités :
+* Conditions actuelles avec un cadran de température, ressenti, minimales et maximales du jour
+* Prévisions heure par heure avec probabilité de pluie, dix jours et des pages par jour à faire défiler
+* Graphiques de précipitations, de vent et d'humidité, plus UV, pression, visibilité, lever et coucher du soleil et phase de la lune
+* Lieux enregistrés et position actuelle facultative
+* Widgets qui s'adaptent à leur taille, chacun avec son lieu, ses couleurs et son fond
+* Couleurs Material You, thèmes clair et sombre, téléphones, tablettes et pliables
+* Unités et format 12/24 heures réglables, en français, anglais, italien, espagnol, allemand et portugais
+
+Les prévisions viennent d'Open-Meteo, sans compte ni clé API. Pas de pub, pas de statistiques, pas de Google Play Services.

@@ -38,7 +38,7 @@ The app uses Material You colours and adapts to phones, tablets and foldable scr
 - Precipitation, wind and humidity charts, plus UV, pressure, visibility, sunrise, sunset and moon phase when available.
 - Saved places and optional current location. Wider screens show the place list beside the forecast.
 - Light and dark themes, wallpaper colours, configurable units and 12/24-hour time.
-- English, Italian and French for the app and widgets, following the system language. Android 13 and later also expose the app language in system settings.
+- English, Italian, French, Spanish, German and Brazilian Portuguese for the app and widgets, following the system language. Android 13 and later also expose the app language in system settings.
 - TalkBack labels, with no ads, analytics or account registration.
 
 ## Widgets
@@ -136,7 +136,7 @@ forecast with its update time.
 No. Ameki is Android only (Android 12 or later).
 
 **Which languages does it support?**
-English, Italian and French, following the system language.
+English, Italian, French, Spanish, German and Brazilian Portuguese, following the system language.
 
 **How do I install it and get updates?**
 Download the APK from [GitHub Releases](https://github.com/antomanc/ameki/releases/latest), or add
@@ -197,7 +197,7 @@ Product scope is in [PRODUCT.md](PRODUCT.md). Decisions and vocabulary are recor
 
 For a substantial change, open an issue first to discuss scope. Keep pull requests focused and run the build, tests and lint commands above. UI changes should include screenshots and a check on a running device or emulator. Widget changes should cover more than one size.
 
-Translations live in each module's `res/values/strings.xml` (English), `res/values-it/strings.xml` (Italian) and `res/values-fr/strings.xml` (French).
+Translations live in each module's `res/values/strings.xml` (English), `res/values-it/strings.xml` (Italian), `res/values-fr/strings.xml` (French), `res/values-es/strings.xml` (Spanish), `res/values-de/strings.xml` (German) and `res/values-pt-rBR/strings.xml` (Brazilian Portuguese).
 
 ## Credits
 
