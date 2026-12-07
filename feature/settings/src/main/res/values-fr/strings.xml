@@ -41,6 +41,9 @@
     <string name="privacy">Confidentialité</string>
     <string name="privacy_body">Aucun compte, aucun suivi, aucune analyse. Votre position reste sur le téléphone et n\'est envoyée, arrondie à environ 1 km, qu\'à la source météo.</string>
     <string name="source_code">Code source</string>
+    <string name="section_other_apps">Autres applis de l\'auteur</string>
+    <string name="other_app_tameki">Dépenses et abonnements, le tout sur votre téléphone</string>
+    <string name="other_app_kateki">Calories et macros d\'après de vraies tables nutritionnelles</string>
     <!-- Google key guide -->
     <string name="key_guide_title">Obtenir votre clé Google gratuite</string>
     <string name="key_step_1">Ouvrez Google Cloud et créez un projet.</string>

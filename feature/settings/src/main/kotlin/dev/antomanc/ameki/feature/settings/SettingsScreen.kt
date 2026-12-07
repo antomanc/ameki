@@ -222,6 +222,10 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewMod
                 )
             }
 
+            SettingsGroup(R.string.section_other_apps) {
+                OtherAppRows { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            }
+
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -361,6 +365,28 @@ private fun SettingsGroup(@StringRes title: Int, content: @Composable ColumnScop
         ) {
             Column(content = content)
         }
+    }
+}
+
+/** An app by the same author. The name is a brand and stays untranslated. */
+internal class OtherApp(val name: String, @StringRes val description: Int, val url: String)
+
+internal val otherApps = listOf(
+    OtherApp("Tameki", R.string.other_app_tameki, "https://github.com/antomanc/tameki"),
+    OtherApp("Kateki", R.string.other_app_kateki, "https://github.com/antomanc/kateki"),
+)
+
+/** One row per app in [otherApps]; a tap hands its GitHub page to [onOpen]. */
+@Composable
+internal fun OtherAppRows(onOpen: (url: String) -> Unit) {
+    otherApps.forEachIndexed { index, app ->
+        if (index > 0) GroupDivider()
+        ListItem(
+            headlineContent = { Text(app.name) },
+            supportingContent = { Text(stringResource(app.description)) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable(role = Role.Button) { onOpen(app.url) },
+        )
     }
 }
 
