@@ -7,7 +7,15 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -95,8 +103,10 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewMod
     ) { padding ->
         Column(
             Modifier
-                .fillMaxSize()
                 .padding(padding)
+                .imePadding()
+                .fillMaxWidth().wrapContentWidth().widthIn(max = 680.dp)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -399,7 +409,7 @@ private fun GroupDivider() {
 }
 
 @Composable
-private fun <T> SegmentedRow(
+internal fun <T> SegmentedRow(
     @StringRes title: Int,
     options: List<T>,
     selected: T,
@@ -409,7 +419,22 @@ private fun <T> SegmentedRow(
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(8.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        if (LocalDensity.current.fontScale > 1.15f) {
+            Column(Modifier.fillMaxWidth().selectableGroup()) {
+                options.forEach { option ->
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .selectable(option == selected, role = Role.RadioButton) { onPick(option) }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(option == selected, onClick = null)
+                        Text(label(option), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        } else SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.forEachIndexed { index, option ->
                 SegmentedButton(
                     selected = option == selected,
@@ -426,7 +451,7 @@ private fun <T> SegmentedRow(
 private fun Row(@StringRes title: Int, value: String, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(stringResource(title)) },
-        supportingContent = { Text(value) },
+        supportingContent = { Crossfade(value, animationSpec = tween(150), label = "setting-value") { Text(it) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick),
     )
@@ -451,7 +476,7 @@ private fun <T> Choice(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEach { o ->
                     androidx.compose.foundation.layout.Row(
-                        Modifier.fillMaxWidth().selectable(o == selected, role = Role.RadioButton) { onPick(o); onDismiss() }.padding(vertical = 10.dp),
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(o == selected, role = Role.RadioButton) { onPick(o); onDismiss() }.padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(o == selected, onClick = null)

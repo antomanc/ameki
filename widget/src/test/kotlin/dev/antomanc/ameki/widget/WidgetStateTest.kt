@@ -96,6 +96,21 @@ class WidgetStateTest {
     }
 
     @Test
+    fun expiredListsAreNotReadyAndSmallRainBinsKeepBriefShowers() {
+        val sample = PreviewData.sample(now)
+        val weather = requireNotNull(sample.weather)
+        val snapshot = requireNotNull(weather.snapshot)
+        val expired = sample.copy(weather = weather.copy(snapshot = snapshot.copy(current = null)))
+        for (need in WidgetNeed.entries) {
+            assertEquals(WidgetState.PARTIAL, widgetState(expired, need, now.plusSeconds(864000)))
+        }
+        val view = dev.antomanc.ameki.core.ui.ForecastView(snapshot, now, 60)
+        assertEquals(listOf(0.05, 0.6, 0.8, 0.1), view.rainBins(4))
+        val partial = dev.antomanc.ameki.core.ui.ForecastView(snapshot.copy(nowcast = snapshot.nowcast.take(1)), now, 60)
+        assertEquals(listOf(0.0, null, null, null), partial.rainBins(4))
+    }
+
+    @Test
     fun `the preview sample can fill every widget type, including rain`() {
         val sample = PreviewData.sample(now)
         assertTrue(sample.hasData(WidgetNeed.CURRENT, now))

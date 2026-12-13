@@ -1,6 +1,12 @@
 package dev.antomanc.ameki.core.ui.components
 
-import android.provider.Settings
+import android.animation.ValueAnimator
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -29,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,7 +43,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import dev.antomanc.ameki.core.model.WeatherCondition
 import dev.antomanc.ameki.core.ui.WeatherIcons
@@ -76,7 +80,11 @@ fun TemperatureDial(
 
     val marker = remember { Animatable(frac(current)) }
     val animate = rememberAnimationsEnabled()
-    LaunchedEffect(current, low, high) {
+    // On entry brighten the measured range, never sweep a fictitious reading past the user.
+    val reveal = remember { Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(current, low, high, animate) {
+        if (animate && reveal.value < 1f) reveal.animateTo(1f, tween(380))
+        else reveal.snapTo(1f)
         if (animate) {
             marker.animateTo(frac(current), spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessLow))
         } else {
@@ -101,6 +109,7 @@ fun TemperatureDial(
                 ),
                 startAngle = a0,
                 sweepAngle = (a1 - a0).coerceAtLeast(1f),
+                alpha = 0.88f + reveal.value * 0.12f,
                 useCenter = false,
                 topLeft = track.topLeft,
                 size = track.arcSize,
@@ -116,7 +125,7 @@ fun TemperatureDial(
                 drawLine(colors.track, point(center, inner, a), point(center, outer, a), strokeWidth = track.stroke * 0.16f, cap = StrokeCap.Round)
             }
             val m = point(center, track.diameter / 2, START_ANGLE + SWEEP * marker.value)
-            drawCircle(color = colors.now.copy(alpha = 0.22f), radius = track.stroke * 1.55f, center = m)
+            drawCircle(color = colors.now.copy(alpha = 0.22f), radius = track.stroke * (1.55f + 0.4f * (1f - reveal.value)), center = m)
             drawCircle(color = colors.now, radius = track.stroke * 0.92f, center = m)
         }
         content()
@@ -185,8 +194,10 @@ private fun point(c: Offset, r: Float, deg: Float): Offset {
 @Composable
 fun RainDot(probability: Int?, modifier: Modifier = Modifier, max: Dp = 24.dp) {
     val colors = LocalInstrumentColors.current
-    val p = ((probability ?: 0).coerceIn(0, 100)) / 100f
+    val value = animateFloatAsState((probability ?: 0).coerceIn(0, 100) / 100f, tween(220), label = "rain-dot")
     Canvas(modifier.size(max)) {
+        if (probability == null) return@Canvas
+        val p = value.value
         val r = (size.minDimension / 2) * (0.12f + 0.88f * kotlin.math.sqrt(p))
         drawCircle(colors.rain.copy(alpha = if (p < 0.05f) 0.35f else 1f), radius = r)
     }
@@ -196,13 +207,16 @@ fun RainDot(probability: Int?, modifier: Modifier = Modifier, max: Dp = 24.dp) {
 @Composable
 fun RangeBar(low: Double, high: Double, scaleMin: Double, scaleMax: Double, modifier: Modifier = Modifier, current: Double? = null) {
     val colors = LocalInstrumentColors.current
+    val total = (scaleMax - scaleMin).coerceAtLeast(1.0)
+    fun fraction(t: Double) = ((t - scaleMin) / total).coerceIn(0.0, 1.0).toFloat()
+    val from = animateFloatAsState(fraction(low), tween(260), label = "range-min")
+    val to = animateFloatAsState(fraction(high), tween(260), label = "range-max")
     Canvas(modifier) {
         val h = size.height
-        val total = (scaleMax - scaleMin).coerceAtLeast(1.0)
-        fun x(t: Double) = (((t - scaleMin) / total).coerceIn(0.0, 1.0) * size.width).toFloat()
+        if (size.width < h * 2f) return@Canvas
         drawLine(colors.track, Offset(h / 2, h / 2), Offset(size.width - h / 2, h / 2), strokeWidth = h, cap = StrokeCap.Round)
-        val x0 = x(low).coerceIn(h / 2, size.width - h / 2)
-        val x1 = x(high).coerceIn(h / 2, size.width - h / 2)
+        val x0 = (size.width * from.value).coerceIn(h / 2, size.width - h / 2)
+        val x1 = (size.width * to.value).coerceIn(h / 2, size.width - h / 2)
         val mid = (low + high) / 2.0
         drawLine(
             Brush.horizontalGradient(
@@ -213,7 +227,7 @@ fun RangeBar(low: Double, high: Double, scaleMin: Double, scaleMax: Double, modi
             Offset(x0, h / 2), Offset(maxOf(x1, x0 + 0.1f), h / 2), strokeWidth = h, cap = StrokeCap.Round,
         )
         if (current != null) {
-            val cx = x(current).coerceIn(h, size.width - h)
+            val cx = (size.width * fraction(current)).coerceIn(h, size.width - h)
             drawCircle(colors.now.copy(alpha = 0.24f), radius = h * 1.45f, center = Offset(cx, h / 2))
             drawCircle(colors.now, radius = h * 0.85f, center = Offset(cx, h / 2))
         }
@@ -222,7 +236,12 @@ fun RangeBar(low: Double, high: Double, scaleMin: Double, scaleMax: Double, modi
 
 @Composable
 fun WeatherIcon(condition: WeatherCondition, isDay: Boolean, modifier: Modifier = Modifier, size: Dp = 36.dp) {
-    Image(painterResource(WeatherIcons.color(condition, isDay)), contentDescription = null, modifier = modifier.size(size))
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val resource = if (light) WeatherIcons.mono(condition, isDay) else WeatherIcons.color(condition, isDay)
+    Image(
+        painterResource(resource), contentDescription = null, modifier = modifier.size(size),
+        colorFilter = if (light) ColorFilter.tint(MaterialTheme.colorScheme.onSurface) else null,
+    )
 }
 
 /** The animated hero icon. Falls back to the still image while Lottie loads or when animations are off. */
@@ -236,16 +255,14 @@ fun AnimatedWeatherIcon(condition: WeatherCondition, isDay: Boolean, modifier: M
     if (composition == null) {
         WeatherIcon(condition, isDay, modifier, size)
     } else {
-        LottieAnimation(composition, iterations = LottieConstants.IterateForever, modifier = modifier.size(size))
+        LottieAnimation(composition, iterations = 2, modifier = modifier.size(size))
     }
 }
 
 @Composable
 fun rememberAnimationsEnabled(): Boolean {
-    val context = LocalContext.current
-    return remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    }
+    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor
+    return if (scale != null) scale > 0f else ValueAnimator.areAnimatorsEnabled()
 }
 
 /** Scales its children with available width; used by widgets-in-app previews and the hero. */

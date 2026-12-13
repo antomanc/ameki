@@ -21,11 +21,11 @@ Routes live in `app` (`MainActivity.kt`, `NavHost`): onboarding, home, places, s
 
 | Name | Shows | Code (feature/home) |
 | --- | --- | --- |
-| Hero | Current temperature on thermal gradient dial with engraved min/max tips, condition, freshness stamp, **rain outlook** sentence; cold-start **mute dial** (`MuteTemperatureDial`) Crossfades into `TemperatureDial`; NoData ↔ content also Crossfades | `PlaceWeatherPane.kt` `Hero`, `Freshness`; `WeatherExtras.kt` `RainOutlookSummary`; core/ui `Instrument.kt` `TemperatureDial`, `MuteTemperatureDial` |
+| Hero | Current temperature on thermal gradient dial with engraved min/max tips, condition, freshness stamp, **rain outlook** sentence and intensity strip; tap for individual 15-minute amounts while the source has fresh readings; cold-start **mute dial** (`MuteTemperatureDial`) Crossfades into `TemperatureDial`; NoData ↔ content also Crossfades | `PlaceWeatherPane.kt` `Hero`, `Freshness`; `WeatherExtras.kt` `RainOutlookSummary`; core/ui `Instrument.kt` `TemperatureDial`, `MuteTemperatureDial` |
 | Alerts | Severity-accented weather alerts, only when the source supplies them | `WeatherExtras.kt` `AlertsCard` |
-| Next hours | Up to 48 hours with sunrise/sunset markers, scrollable | `PlaceWeatherPane.kt` `HourlyCard` |
-| Hourly charts | Interactive tap/scrub Rain, Wind, Humidity, and UV tabs over 24 hours | `Details.kt` `HourlyCharts` |
-| 10 days | Daily rows with thermal gradient range bar | `PlaceWeatherPane.kt` `DailyCard` |
+| Next hours | Up to 48 hours with sunrise/sunset markers, scrollable with a return-to-start shortcut | `PlaceWeatherPane.kt` `HourlyCard` |
+| Hourly charts | Interactive tap/scrub Rain, Wind, Humidity, and UV tabs over up to 24 hours; adjustable TalkBack positions skip gaps, zero or Close restores summary | `Details.kt` `HourlyCharts`; `ForecastInspector.kt` (shared with day temperature) |
+| 10 days | Daily rows with thermal range bars and an adaptive two-line layout | `PlaceWeatherPane.kt` `DailyCard` |
 | Detail grid | Instrument tiles: Wind compass, Humidity & dew point comfort band, UV spectrum & advice, Aneroid pressure gauge, Visibility meter, Cloud cover bar, Sun daylight arc & duration, Moon phase disc (by source capability) | `Details.kt` `DetailGrid` |
 | Attribution | Data source credit | `PlaceWeatherPane.kt` `Attribution` |
 | No data | Error or empty state with "Fix it" | `PlaceWeatherPane.kt` `NoData` |
@@ -42,9 +42,11 @@ All in the `widget` module. Each has a receiver in `AndroidManifest.xml` and a l
 | Hourly | 4×1 to 5×2 | Now and the next hours, with rain |
 | Daily | 4×2 to 4×4 | The coming days with their range |
 | Complete | 4×3 to 5×5 | Now, the next hours and the coming days |
-| Rain | 2×2 to 4×2 | Rain sentence and nowcast dots |
+| Rain | 2×2 to 4×2 | Rain, place, freshness and peak dots in 4 or 8 bins, or hourly probabilities (a dash = unavailable) |
 | Widget message | any | No place, place gone, loading, offline, key problem, no location, failed, partial (`WidgetMessage`) |
-| Widget setup | — | Place and style picker when a widget is placed (`WidgetConfigActivity.kt`) |
+| Widget setup | — | Per-instance place, style, live preview and opacity; deleted choices require reselection (`WidgetConfigActivity.kt`) |
+
+Widget stamps use the place’s time zone. `!` denotes cached, stale data and old readings show a date. Large text prioritises the reading over extra rows. `WidgetRenderTest` composes and inflates actual RemoteViews at each declared size, separately from the picker images.
 
 ## Entry points
 

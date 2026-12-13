@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -17,6 +18,7 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -56,8 +58,8 @@ class WidgetPalette internal constructor(
     val track: ColorProvider,
     val dark: Boolean?,
 ) {
-    val now = fixed(Color(0xFFE2501F), Color(0xFFFF6A36))
-    val rain = fixed(Color(0xFF2F68B5), Color(0xFF7AAEF5))
+    val now = fixed(Color(0xFFA5320A), Color(0xFFFFA47E))
+    val rain = fixed(Color(0xFF225595), Color(0xFF9BC7FF))
 
     private fun fixed(light: Color, darkColor: Color): ColorProvider = when (dark) {
         true -> ColorProvider(darkColor)
@@ -126,11 +128,12 @@ internal fun Context.isNight(): Boolean =
 @Composable
 internal fun WidgetFrame(data: WidgetData, palette: WidgetPalette, padding: Dp = 14.dp, content: @Composable () -> Unit) {
     val context = LocalContext.current
+    val target = if (data.weather == null || !data.placeExists) openPlacesIntent(context) else openAppIntent(context, data.weather?.place?.id)
     var m = GlanceModifier.fillMaxSize().appWidgetBackground()
-        .clickable(actionStartActivity(openAppIntent(context, data.weather?.place?.id)))
+        .clickable(actionStartActivity(target))
     palette.background?.let { m = m.background(it) }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) m = m.cornerRadius(android.R.dimen.system_app_widget_background_radius)
-    Box(m.padding(padding)) { content() }
+    Box(m.padding(padding).padding(horizontal = WidgetLayout.sideInset(LocalSize.current)), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
@@ -166,11 +169,22 @@ internal fun ConditionIcon(condition: WeatherCondition, isDay: Boolean, size: Dp
 /** Rain probability dot on the same diameter ramp as the app. */
 @Composable
 internal fun RainDot(probability: Int?, max: Dp, palette: WidgetPalette) {
-    val p = ((probability ?: 0).coerceIn(0, 100)) / 100f
-    val d = (max.value * (0.18f + 0.82f * kotlin.math.sqrt(p))).dp
-    Box(GlanceModifier.size(max), contentAlignment = Alignment.Center) {
-        Box(GlanceModifier.size(d).cornerRadius(d / 2).background(palette.rain)) {}
+    if (probability == null) {
+        Spacer(GlanceModifier.size(max))
+        return
     }
+    val ctx = LocalContext.current
+    val side = (max.value * ctx.resources.displayMetrics.density).toInt().coerceIn(4, 128)
+    val p = probability.coerceIn(0, 100) / 100f
+    val r = side / 2f
+    // A clipped Box becomes a square on some hosts. Rasterize the small dot once per update.
+    val bitmap = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = palette.rain.getColor(ctx).toArgb()
+        if (probability == 0) alpha = 115
+    }
+    android.graphics.Canvas(bitmap).drawCircle(r, r, r * (0.18f + 0.82f * kotlin.math.sqrt(p)), paint)
+    Image(ImageProvider(bitmap), contentDescription = null, modifier = GlanceModifier.size(max))
 }
 
 /**
@@ -178,23 +192,26 @@ internal fun RainDot(probability: Int?, max: Dp, palette: WidgetPalette) {
  * shared worker when tapped, and says so to TalkBack. Old readings are marked as such.
  */
 @Composable
-internal fun Freshness(view: ForecastView, palette: WidgetPalette, fmt: TimeFormatter, compact: Boolean = false) {
+internal fun Freshness(view: ForecastView, palette: WidgetPalette, fmt: TimeFormatter, compact: Boolean = false, tiny: Boolean = false) {
     val updated = view.updatedAt ?: return
     val time = fmt.timestamp(updated, view.snapshot.timeZone, view.now)
     val context = LocalContext.current
     val full = context.getString(if (view.stale) UiR.string.updated_stale else UiR.string.updated_at, time)
+    val stamp = if (updated.atZone(view.snapshot.timeZone).toLocalDate() == view.todayDate) time
+        else fmt.shortDate(updated, view.snapshot.timeZone)
+    val label = (if (view.stale) "! " else "") + stamp + (if (!compact) " ↻" else "")
     val action = if (compact) GlanceModifier.semantics { contentDescription = full }
         else GlanceModifier
             .cornerRadius(8.dp)
             .clickable(actionRunCallback<RefreshAction>())
             .semantics { contentDescription = context.getString(R.string.widget_refresh_cd, full) }
     Box(
-        action.padding(horizontal = if (compact) 0.dp else 4.dp, vertical = if (compact) 1.dp else 4.dp),
+        if (compact) action else action.height(WidgetLayout.ROW),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (compact) time else "$full ↻",
-            style = textStyle(if (view.stale) palette.now else palette.onSurfaceVariant, if (compact) 9.sp else 10.sp),
+            label,
+            style = textStyle(if (view.stale) palette.now else palette.onSurfaceVariant, if (tiny) 8.sp else if (compact) 10.sp else 11.sp),
             maxLines = 1,
         )
     }
@@ -219,6 +236,17 @@ internal fun WidgetMessage(data: WidgetData, palette: WidgetPalette, need: Widge
         WidgetState.FAILED -> context.getString(R.string.widget_failed)
         WidgetState.PARTIAL -> context.getString(R.string.widget_partial)
         WidgetState.LOADING -> context.getString(R.string.widget_loading)
+    }
+    val short = LocalSize.current.height < 90.dp
+    val scaled = context.resources.configuration.fontScale > 1.3f
+    if (short || (scaled && LocalSize.current.height < 150.dp)) {
+        Text(
+            text,
+            modifier = GlanceModifier.semantics { contentDescription = text },
+            style = textStyle(palette.onSurface, if (short) 11.sp else 12.sp).copy(textAlign = androidx.glance.text.TextAlign.Center),
+            maxLines = if (short) 2 else 3,
+        )
+        return true
     }
     Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(data.weather?.place?.name ?: "Ameki", style = textStyle(palette.onSurface, 14.sp, FontWeight.Medium), maxLines = 1)

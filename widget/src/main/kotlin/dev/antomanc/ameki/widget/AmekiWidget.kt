@@ -63,16 +63,15 @@ abstract class AmekiWidget(sizes: Set<DpSize>) : GlanceAppWidget(), KoinComponen
     }
 
     @Composable
-    private fun Render(context: Context, data: WidgetData) {
+    internal fun Render(context: Context, data: WidgetData, now: Instant = Instant.now()) {
         val palette = rememberPalette(data.config)
         val fmt = TimeFormatter(context, data.settings.timeFormat)
-        val now = Instant.now()
         WidgetFrame(data, palette, padding = WidgetLayout.padding(LocalSize.current)) {
             val weather = data.weather
             val snapshot = weather?.snapshot
             if (!WidgetMessage(data, palette, need, now) && weather != null && snapshot != null) {
                 val w = ReadyWidget(data, weather.place, ForecastView(snapshot, now, data.settings.refreshIntervalMinutes))
-                if (context.resources.configuration.fontScale > 1.3f) LargeFontContent(context, w, palette, fmt)
+                if (context.resources.configuration.fontScale > 1.15f) LargeFontContent(context, w, palette, fmt)
                 else Content(w, palette, fmt)
             }
         }
@@ -83,30 +82,70 @@ abstract class AmekiWidget(sizes: Set<DpSize>) : GlanceAppWidget(), KoinComponen
     private fun LargeFontContent(context: Context, w: ReadyWidget, palette: WidgetPalette, fmt: TimeFormatter) {
         val units = w.units
         val zone = w.snapshot.timeZone
-        val layout = WidgetLayout.largeFont(LocalSize.current)
-        Column(GlanceModifier.fillMaxSize()) {
-            val temperature = w.snapshot.current?.let { units.temp(it.temperature) }.orEmpty()
-            Text("${w.place.name} $temperature", style = textStyle(palette.onSurface, if (layout.dense) 11.sp else 14.sp), maxLines = 1)
-            when (need) {
-                WidgetNeed.HOURLY -> w.view.hours.take(layout.rows).forEach { hv ->
-                    val hour = hv.forecast
-                    val label = "${fmt.hour(hour.time, zone)} · ${units.temp(hv.temperature)}"
-                    Box(GlanceModifier.fillMaxWidth().height(WidgetLayout.ROW).clickable(actionStartActivity(detailIntent(context, w.place.id, hour.time.atZone(zone).toLocalDate(), hour.time)))) {
-                        Text(label, style = textStyle(palette.onSurface, 12.sp), maxLines = 1)
-                    }
+        val size = LocalSize.current
+        val layout = WidgetLayout.largeFont(size, context.resources.configuration.fontScale)
+        val short = size.height < 90.dp
+        val narrow = size.width < 150.dp
+        val temperature = w.snapshot.current?.let { units.temp(it.temperature) }.orEmpty()
+        val first = w.view.hours.firstOrNull()
+        val primary = when (need) {
+            WidgetNeed.HOURLY -> first?.let { units.temp(it.temperature) } ?: temperature
+            WidgetNeed.RAIN -> w.view.rainText(context, fmt, short = true)
+            else -> temperature
+        }
+        Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            if (narrow && short) {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(primary, modifier = GlanceModifier.semantics { contentDescription = "${w.place.name}, $primary" },
+                        style = textStyle(palette.onSurface, 10.sp), maxLines = 1)
+                    Spacer(GlanceModifier.width(4.dp))
+                    Freshness(w.view, palette, fmt, compact = true, tiny = true)
                 }
-                WidgetNeed.RAIN -> if (layout.rows > 0) Text(w.view.rainText(context, fmt, short = true), style = textStyle(palette.onSurface, if (layout.dense) 10.sp else 12.sp), maxLines = 2)
-                WidgetNeed.DAILY -> w.view.days.take(layout.rows).forEach { day ->
-                    val label = "${fmt.weekdayShort(day.date)} · ${units.temp(day.temperatureMin)} / ${units.temp(day.temperatureMax)}"
-                    Box(GlanceModifier.fillMaxWidth().height(WidgetLayout.ROW).clickable(actionStartActivity(detailIntent(context, w.place.id, day.date)))) {
-                        Text(label, style = textStyle(palette.onSurface, 12.sp), maxLines = 1)
+            } else if (narrow) {
+                val label = if (need == WidgetNeed.RAIN) primary else "$primary ${w.place.name}"
+                Text(
+                    label,
+                    style = textStyle(palette.onSurface, if (need == WidgetNeed.RAIN) 10.sp else 12.sp, androidx.glance.text.FontWeight.Medium),
+                    maxLines = if (need == WidgetNeed.RAIN) 3 else 2,
+                    modifier = GlanceModifier.semantics { contentDescription = "${w.place.name}, $primary" },
+                )
+            } else {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (primary.isNotEmpty() && need != WidgetNeed.RAIN) {
+                        Text(primary, style = textStyle(palette.onSurface, if (layout.dense) 12.sp else 14.sp), maxLines = 1)
+                        Spacer(GlanceModifier.width(8.dp))
                     }
+                    Text(w.place.name, style = textStyle(palette.onSurface, 11.sp), maxLines = 1, modifier = GlanceModifier.defaultWeight())
+                    if (short) Freshness(w.view, palette, fmt, compact = true)
                 }
-                else -> if (layout.rows > 0) w.snapshot.current?.let { current ->
-                    Text(context.getString(current.condition.label(current.isDaytime)), style = textStyle(palette.onSurfaceVariant, 12.sp), maxLines = 1)
+                when (need) {
+                    WidgetNeed.HOURLY -> w.view.hours.take(layout.rows).forEach { hv ->
+                        val hour = hv.forecast
+                        val label = "${fmt.hour(hour.time, zone)} · ${units.temp(hv.temperature)}"
+                        LargeRow(context, w.place.id, hour.time.atZone(zone).toLocalDate(), hour.time, label, palette)
+                    }
+                    WidgetNeed.RAIN -> Text(primary, style = textStyle(palette.onSurface, 11.sp), maxLines = 2)
+                    WidgetNeed.DAILY, WidgetNeed.ANY -> w.view.days.take(layout.rows).forEach { day ->
+                        val label = "${fmt.weekdayShort(day.date)} · ${units.temp(day.temperatureMin)} / ${units.temp(day.temperatureMax)}"
+                        LargeRow(context, w.place.id, day.date, null, label, palette)
+                    }
+                    WidgetNeed.CURRENT -> w.snapshot.current?.let { current ->
+                        Text(context.getString(current.condition.label(current.isDaytime)), style = textStyle(palette.onSurfaceVariant, 11.sp), maxLines = 1)
+                    }
                 }
             }
-            Freshness(w.view, palette, fmt, compact = layout.dense)
+            if (!short) Freshness(w.view, palette, fmt, compact = true)
+        }
+    }
+
+    @Composable
+    private fun LargeRow(context: Context, id: Long, date: java.time.LocalDate, hour: Instant?, label: String, palette: WidgetPalette) {
+        Box(
+            GlanceModifier.fillMaxWidth().height(WidgetLayout.ROW)
+                .clickable(actionStartActivity(detailIntent(context, id, date, hour))),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(label, style = textStyle(palette.onSurface, 11.sp), maxLines = 1)
         }
     }
 

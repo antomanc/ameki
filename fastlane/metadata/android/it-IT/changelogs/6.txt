@@ -1,0 +1,5 @@
+- Tocca la fascia della pioggia per vedere le quantità ogni 15 minuti. Anche i widget piccoli mostrano gli scrosci brevi.
+- Esplora i grafici con TalkBack, torna al riepilogo o all’ora corrente.
+- I cinque widget distinguono meglio dati vecchi e mancanti e si adattano al testo grande.
+- Riprova la ricerca di una città senza riscriverla. Le animazioni rispettano le impostazioni di sistema.
+- Aggiunti francese, tedesco, spagnolo e portoghese brasiliano.

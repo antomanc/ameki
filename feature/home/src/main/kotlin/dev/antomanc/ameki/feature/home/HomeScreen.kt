@@ -61,6 +61,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -217,7 +220,7 @@ fun HomeScreen(
                         actions = {
                             IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings)) }
                         },
-                        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent),
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     )
                 }
             },
@@ -361,12 +364,17 @@ private fun PlaceList(
     LazyColumn(modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(places, key = { _, it -> it.place.id }) { i, pw ->
             val isSelected = i == selected
-            val bg = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+            val bg by animateColorAsState(
+                if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                tween(170), label = "place-ground",
+            )
+            val marker by animateColorAsState(if (isSelected) colors.now else Color.Transparent, tween(170), label = "place-index")
             val rowModifier = Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.large)
                 .background(bg)
                 .clickable { onSelect(i) }
+                .semantics { this.selected = isSelected }
                 .padding(horizontal = 14.dp, vertical = 14.dp)
             if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) {
                 Column(rowModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -377,16 +385,8 @@ private fun PlaceList(
                     }
                 }
             } else Row(rowModifier, verticalAlignment = Alignment.CenterVertically) {
-                if (isSelected) {
-                    Box(
-                        Modifier
-                            .width(3.dp)
-                            .height(28.dp)
-                            .clip(CircleShape)
-                            .background(colors.now),
-                    )
-                    Spacer(Modifier.width(10.dp))
-                }
+                Box(Modifier.width(3.dp).height(28.dp).clip(CircleShape).background(marker))
+                Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (pw.place.isCurrentLocation) {
@@ -413,7 +413,7 @@ private fun PlaceList(
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.add_place), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.add_place))
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -422,7 +422,7 @@ private fun PlaceList(
 
 @Composable
 private fun EmptyPlaces(modifier: Modifier, onOpenPlaces: () -> Unit) {
-    Column(modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.no_places_title), style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.size(8.dp))
         Text(stringResource(R.string.no_places_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

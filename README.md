@@ -36,6 +36,7 @@ The app uses Material You colours and adapts to phones, tablets and foldable scr
 - Current conditions with a temperature dial, feels-like temperature and daily highs and lows.
 - An hourly forecast with rain probability, a ten-day outlook and day pages you can swipe between.
 - Precipitation, wind and humidity charts, plus UV, pressure, visibility, sunrise, sunset and moon phase when available.
+- Tap the rain strip for 15-minute amounts. Tap a chart or hold and drag to inspect a reading. TalkBack users can step through available readings; Close returns to the summary.
 - Saved places and optional current location. Wider screens show the place list beside the forecast.
 - Light and dark themes, wallpaper colours, configurable units and 12/24-hour time.
 - English, Italian, French, Spanish, German and Brazilian Portuguese for the app and widgets, following the system language. Android 13 and later also expose the app language in system settings.
@@ -51,9 +52,11 @@ Each widget adapts to its size. Choose a place, wallpaper colours, a dark or tra
 | Hourly | Current weather and the hours ahead |
 | Daily | Upcoming days with temperature ranges |
 | Complete | Current weather with hourly and daily forecasts |
-| Rain | Precipitation for the next two hours in 15-minute steps, where available |
+| Rain | Next two hours in 15-minute steps, or pairs of steps at smaller sizes, preserving the heavier rain |
 
 <p align="center"><img src="docs/screenshots/widget-compact.png" width="320" alt="The Compact widget showing current conditions and the daily temperature range"></p>
+
+The widget time is local to the selected place. A **!** marks an old reading. If 15-minute data is unavailable, the Rain widget falls back to hourly chances; a dash means missing data, not a 0% chance. Larger system text uses fewer rows.
 
 Widgets read from a shared local cache. One network WorkManager job refreshes the data for the app and widgets, with a default interval of 30 minutes. Open-Meteo builds let you choose from 15 to 180 minutes. A separate local job updates cache-expiry labels without requiring a connection. Android may defer background work to save battery.
 

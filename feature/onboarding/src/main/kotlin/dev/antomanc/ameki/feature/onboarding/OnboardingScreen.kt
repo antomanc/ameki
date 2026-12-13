@@ -15,7 +15,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -117,7 +120,7 @@ fun OnboardingRoute(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
-            Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             OnboardingHeader(
@@ -127,12 +130,13 @@ fun OnboardingRoute(
                 onBack = ::back,
                 modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
             )
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             AnimatedContent(
                 targetState = step,
                 modifier = Modifier.weight(1f).widthIn(max = 520.dp).fillMaxWidth(),
                 transitionSpec = {
                     val forward = targetState.ordinal >= initialState.ordinal
-                    val sign = if (forward) 1 else -1
+                    val sign = if (forward != rtl) 1 else -1
                     (slideInHorizontally(tween(300)) { sign * it / 5 } + fadeIn(tween(260))) togetherWith
                         (slideOutHorizontally(tween(200)) { -sign * it / 8 } + fadeOut(tween(160)))
                 },
@@ -265,7 +269,7 @@ private fun OnboardingHeader(
 }
 
 @Composable
-private fun ColumnScope.Welcome(onNext: () -> Unit) {
+internal fun ColumnScope.Welcome(onNext: () -> Unit) {
     Spacer(Modifier.height(16.dp))
     Box(Modifier.fillMaxWidth(0.76f).widthIn(max = 260.dp).aspectRatio(1f).align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
         TemperatureDial(
@@ -299,9 +303,16 @@ private fun Title(title: Int, body: Int) {
 }
 
 @Composable
-private fun SourceCard(title: Int, body: Int, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer
-    val border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+internal fun SourceCard(title: Int, body: Int, selected: Boolean, onClick: () -> Unit) {
+    val bg by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        tween(160), label = "source-selection",
+    )
+    val edge by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+        tween(160), label = "source-edge",
+    )
+    val border = BorderStroke(1.5.dp, edge)
     Surface(
         modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = MaterialTheme.shapes.large,
@@ -314,16 +325,14 @@ private fun SourceCard(title: Int, body: Int, selected: Boolean, onClick: () -> 
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (selected) {
-                Spacer(Modifier.width(12.dp))
-                Box(
+            Spacer(Modifier.width(12.dp))
+            androidx.compose.animation.Crossfade(selected, modifier = Modifier.size(28.dp), animationSpec = tween(150), label = "source-check") { checked ->
+                if (checked) Box(
                     Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
                 }
-            } else {
-                Spacer(Modifier.width(40.dp))
             }
         }
     }

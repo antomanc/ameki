@@ -1,0 +1,5 @@
+- Tap the rain strip for 15-minute amounts. Small widgets keep short showers visible.
+- Inspect forecasts with TalkBack, return to the chart summary or jump back to the current hour.
+- All five widgets handle old readings, missing values and larger text more clearly.
+- Retry a failed city search without retyping. New transitions respect reduced motion.
+- Added French, German, Spanish and Brazilian Portuguese.

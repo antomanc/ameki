@@ -71,6 +71,8 @@ internal val WarmDark = darkColorScheme(
 data class InstrumentColors(
     /** The single signal colour: the present moment on the dial and timelines. */
     val now: Color,
+    /** Smaller text needs a darker/lighter ink than the dial signal. */
+    val nowInk: Color,
     val cold: Color,
     val mild: Color,
     val warm: Color,
@@ -92,6 +94,7 @@ data class InstrumentColors(
 
 internal val InstrumentLight = InstrumentColors(
     now = Color(0xFFE2501F),
+    nowInk = Color(0xFFA5320A),
     cold = Color(0xFF4F86C6),
     mild = Color(0xFF7FA9A0),
     warm = Color(0xFFD9A040),
@@ -103,6 +106,7 @@ internal val InstrumentLight = InstrumentColors(
 
 internal val InstrumentDark = InstrumentColors(
     now = Color(0xFFFF6A36),
+    nowInk = Color(0xFFFFA47E),
     cold = Color(0xFF7FB0EC),
     mild = Color(0xFF9CC7BD),
     warm = Color(0xFFF0BC62),

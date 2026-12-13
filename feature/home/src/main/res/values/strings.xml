@@ -20,9 +20,9 @@
     <string name="tab_precipitation">Rain</string>
     <string name="tab_wind">Wind</string>
     <string name="tab_humidity">Humidity</string>
-    <string name="chart_precip_total">Total in the next 24 hours</string>
-    <string name="chart_wind_max">Strongest in the next 24 hours</string>
-    <string name="chart_humidity_avg">Average in the next 24 hours</string>
+    <string name="chart_precip_total">Total · %1$d h</string>
+    <string name="chart_wind_max">Strongest · %1$d h</string>
+    <string name="chart_humidity_avg">Average · %1$d h</string>
     <string name="humidity">Humidity</string>
     <string name="dew_point">Dew point %1$s</string>
     <string name="pressure">Pressure</string>
@@ -88,8 +88,8 @@
     <string name="chart_coverage">%1$d of %2$d hours available</string>
     <string name="chart_peak">Peak at %1$s</string>
     <string name="tab_uv">UV</string>
-    <string name="chart_uv_max">Highest in the next 24 hours</string>
-    <string name="chart_scrub_hint">Touch and drag to inspect</string>
+    <string name="chart_uv_max">Highest · %1$d h</string>
+    <string name="chart_scrub_hint">Tap or hold and drag</string>
     <string name="cloud_cover">Cloud cover</string>
     <string name="cloud_clear">Clear sky</string>
     <string name="cloud_partly">Partly cloudy</string>

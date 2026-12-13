@@ -30,6 +30,10 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,7 +113,7 @@ internal fun PlaceWeatherPane(
             val primary: List<@Composable () -> Unit> = buildList {
                 add { Hero(pw, view, units, fmt, refreshing) {
                     Freshness(pw, data, fmt, now, refreshing, onFixProblem, onRefresh)
-                    if (data.nowcast.isNotEmpty() || data.hourly.isNotEmpty()) RainOutlookSummary(view, fmt)
+                    if (data.nowcast.isNotEmpty() || data.hourly.isNotEmpty()) RainOutlookSummary(view, fmt, units)
                 } }
                 if (data.alerts.isNotEmpty()) add { AlertsCard(data, fmt) }
                 // Up to 48 hours: as many as the snapshot holds.
@@ -219,7 +223,7 @@ private fun Hero(
     readyReading?.let { retainedReady.value = it }
     val dialReady = readyReading ?: retainedReady.value
     val animate = rememberAnimationsEnabled()
-    val dialFootprint = Modifier.fillMaxWidth(0.84f).widthIn(max = 300.dp).aspectRatio(1f).testTag("hero-temperature-dial")
+    val dialFootprint = Modifier.widthIn(max = 340.dp).fillMaxWidth(0.90f).aspectRatio(1f).testTag("hero-temperature-dial")
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -230,15 +234,16 @@ private fun Hero(
             view.updatedAt?.let { updated ->
                 Text(stringResource(if (view.stale) UiR.string.updated_stale else UiR.string.updated_at, fmt.timestamp(updated, s.timeZone, view.now)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (view.stale) LocalInstrumentColors.current.now else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (view.stale) LocalInstrumentColors.current.nowInk else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 140.dp).padding(top = 4.dp))
             }
         }
-        c?.let {
-            Text(c.conditionText ?: stringResource(c.condition.label(c.isDaytime)), style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        today?.let { Text(fmt.dateMedium(it.date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        // Reserve the same two lines while a cached daily forecast waits for current conditions.
+        Text(
+            c?.let { it.conditionText ?: stringResource(it.condition.label(it.isDaytime)) }.orEmpty(),
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(fmt.dateMedium(view.todayDate), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Crossfade(
             targetState = phase.kind,
             animationSpec = if (animate) tween(220) else snap(),
@@ -255,7 +260,14 @@ private fun Hero(
                     val reading: @Composable () -> Unit = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             AnimatedWeatherIcon(readingData.condition, readingData.isDaytime, size = if (largeText) 48.dp else 56.dp)
-                            Text(units.temp(readingData.temperature), style = if (largeText) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge)
+                            val value = units.temp(readingData.temperature)
+                            val scale = LocalDensity.current.fontScale
+                            val type = when {
+                                largeText && value.length > 3 -> MaterialTheme.typography.displaySmall
+                                largeText || value.length > 3 || scale > 1.1f -> MaterialTheme.typography.displayMedium
+                                else -> MaterialTheme.typography.displayLarge
+                            }
+                            Text(value, style = type, maxLines = 1)
                             readingData.feelsLike?.let { Text(stringResource(UiR.string.feels_like, units.temp(it)), style = MaterialTheme.typography.bodyMedium) }
                             if (largeText) {
                                 Text(stringResource(R.string.temperature_range, units.temp(readingData.low), units.temp(readingData.high)),
@@ -347,7 +359,22 @@ private fun HourlyCard(hours: List<HourView>, view: ForecastView, units: Units, 
         today.plusDays(1) -> stringResource(R.string.tomorrow)
         else -> fmt.weekdayShort(visibleDate)
     }
-    Card("${stringResource(R.string.next_hours)} · $dayName") {
+    val scope = rememberCoroutineScope()
+    Card(null) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${stringResource(R.string.next_hours)} · $dayName".uppercase(),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // A fixed return target lets you browse tomorrow without dragging back through 48 hours.
+            if (firstVisible > 0) {
+                TextButton(onClick = { scope.launch { rowState.animateScrollToItem(0) } }) {
+                    Text(stringResource(if (hours.firstOrNull()?.isNow == true) UiR.string.now else R.string.next_hours))
+                }
+            } else Spacer(Modifier.size(48.dp))
+        }
         LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             items(hours.size, key = { hours[it].forecast.time.epochSecond }) { i ->
                 val hv = hours[i]
@@ -387,9 +414,10 @@ private fun HourlyCard(hours: List<HourView>, view: ForecastView, units: Units, 
                             .width(60.dp * fontScale)
                             .heightIn(min = HourItemHeight * fontScale)
                             .clip(MaterialTheme.shapes.small)
-                            .clickable {
-                                if (s.daily.any { it.date == date }) onOpenDay(DayTarget(date, h.time))
-                            }
+                            .then(
+                                if (view.days.any { it.date == date }) Modifier.clickable { onOpenDay(DayTarget(date, h.time)) }
+                                else Modifier,
+                            )
                             .clearAndSetSemantics {
                                 contentDescription = hourCd
                             }
@@ -399,7 +427,7 @@ private fun HourlyCard(hours: List<HourView>, view: ForecastView, units: Units, 
                         Text(
                             timeText,
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isNow) colors.now else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isNow) colors.nowInk else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         WeatherIcon(h.condition, h.isDaytime, Modifier.padding(vertical = 4.dp), size = 34.dp)
                         Text(tempText, style = MaterialTheme.typography.titleMedium)
@@ -426,7 +454,7 @@ private fun HourlyCard(hours: List<HourView>, view: ForecastView, units: Units, 
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(sunClock, style = MaterialTheme.typography.labelMedium, color = colors.warm, maxLines = 1)
+                            Text(sunClock, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                             Spacer(Modifier.height(6.dp))
                             Box(
                                 Modifier
@@ -450,66 +478,71 @@ private fun DailyCard(view: ForecastView, units: Units, fmt: TimeFormatter, onDa
     val s = view.snapshot
     val min = days.minOf { it.temperatureMin }
     val max = days.maxOf { it.temperatureMax }
-    val current = s.current?.temperature
+    val current = s.current?.temperature?.takeIf { view.currentIsFresh }
     Card(stringResource(R.string.ten_days)) {
-        days.forEach { d ->
-            val dayLabel = if (view.isToday(d.date)) stringResource(UiR.string.today) else fmt.weekdayShort(d.date)
-            val fullDayLabel = if (view.isToday(d.date)) stringResource(UiR.string.today) else fmt.dateMedium(d.date)
-            val condLabel = stringResource(d.condition.label())
-            val minText = units.temp(d.temperatureMin)
-            val maxText = units.temp(d.temperatureMax)
-            val prob = d.precipitationProbability?.takeIf { it >= 10 }
-            val dayCd = if (prob != null) {
-                stringResource(R.string.cd_daily_item_rain, fullDayLabel, condLabel, prob, minText, maxText)
-            } else {
-                stringResource(R.string.cd_daily_item, fullDayLabel, condLabel, minText, maxText)
-            }
-            if (LocalDensity.current.fontScale > 1.3f) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onDay(d.date) }
-                        .clearAndSetSemantics {
-                            contentDescription = dayCd
-                        }
-                        .padding(vertical = 12.dp),
-                ) {
-                    Text(fullDayLabel, style = MaterialTheme.typography.titleMedium)
-                    Text(condLabel, style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.temperature_range, minText, maxText))
-                    d.precipitationProbability?.let { Text(stringResource(R.string.day_rain, it, d.precipitation?.let(units::precipitation) ?: "")) }
-                }
-            } else Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .clickable { onDay(d.date) }
-                    .clearAndSetSemantics {
-                        contentDescription = dayCd
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val stacked = maxWidth < 270.dp || LocalDensity.current.fontScale > 1.15f
+            Column {
+                days.forEach { d ->
+                    val dayLabel = if (view.isToday(d.date)) stringResource(UiR.string.today) else fmt.weekdayShort(d.date)
+                    val fullDayLabel = if (view.isToday(d.date)) stringResource(UiR.string.today) else fmt.dateMedium(d.date)
+                    val condLabel = stringResource(d.condition.label())
+                    val minText = units.temp(d.temperatureMin)
+                    val maxText = units.temp(d.temperatureMax)
+                    val prob = d.precipitationProbability?.takeIf { it >= 10 }
+                    val dayCd = if (prob != null) {
+                        stringResource(R.string.cd_daily_item_rain, fullDayLabel, condLabel, prob, minText, maxText)
+                    } else {
+                        stringResource(R.string.cd_daily_item, fullDayLabel, condLabel, minText, maxText)
                     }
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    dayLabel,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.width(56.dp),
-                )
-                WeatherIcon(d.condition, true, size = 30.dp)
-                Text(
-                    prob?.let { "$it%" } ?: "",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = LocalInstrumentColors.current.rain,
-                    modifier = Modifier.width(40.dp).padding(start = 4.dp),
-                )
-                Text(minText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(36.dp), textAlign = TextAlign.End)
-                RangeBar(
-                    d.temperatureMin, d.temperatureMax, min, max,
-                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp).height(6.dp),
-                    current = if (view.isToday(d.date)) current else null,
-                )
-                Text(maxText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.width(36.dp))
+                    if (stacked) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onDay(d.date) }
+                                .clearAndSetSemantics {
+                                    contentDescription = dayCd
+                                }
+                                .padding(vertical = 12.dp),
+                        ) {
+                            Text(fullDayLabel, style = MaterialTheme.typography.titleMedium)
+                            Text(condLabel, style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.temperature_range, minText, maxText))
+                            d.precipitationProbability?.let { Text(stringResource(R.string.day_rain, it, d.precipitation?.let(units::precipitation) ?: "")) }
+                        }
+                    } else Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable { onDay(d.date) }
+                            .clearAndSetSemantics {
+                                contentDescription = dayCd
+                            }
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            dayLabel,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.width(56.dp),
+                        )
+                        WeatherIcon(d.condition, true, size = 30.dp)
+                        Text(
+                            prob?.let { "$it%" } ?: "",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LocalInstrumentColors.current.rain,
+                            modifier = Modifier.width(40.dp).padding(start = 4.dp),
+                        )
+                        Text(minText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(36.dp), textAlign = TextAlign.End)
+                        RangeBar(
+                            d.temperatureMin, d.temperatureMax, min, max,
+                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp).height(6.dp),
+                            current = if (view.isToday(d.date)) current else null,
+                        )
+                        Text(maxText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.width(36.dp))
+                    }
+                }
             }
         }
     }

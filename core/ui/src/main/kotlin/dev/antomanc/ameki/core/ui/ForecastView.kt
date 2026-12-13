@@ -52,6 +52,19 @@ class ForecastView(val snapshot: WeatherSnapshot, val now: Instant, refreshInter
     val rainSlots: List<NowcastSlot> =
         if (snapshot.partIsFresh(DataPart.NOWCAST, now)) snapshot.nowcast.filter { it.time.plusSeconds(15 * 60) > now } else emptyList()
 
+    /** Peak intensity in each time bin. A gap stays missing; never discard an odd 15-minute peak. */
+    fun rainBins(count: Int): List<Double?> {
+        require(count in 1..8)
+        val step = Nowcast.HORIZON.seconds / count
+        return List(count) { index ->
+            val start = now.plusSeconds(index * step)
+            val end = start.plusSeconds(step)
+            rainSlots.asSequence()
+                .filter { it.time < end && it.time.plusSeconds(900) > start }
+                .maxOfOrNull { it.precipitation }
+        }
+    }
+
     fun isToday(date: LocalDate): Boolean = date == todayDate
 
     /** Every forecast hour of [date] in the place's zone, past ones included (the day's chart). */
