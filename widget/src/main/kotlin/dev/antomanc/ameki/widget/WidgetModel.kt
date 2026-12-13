@@ -5,6 +5,7 @@ import android.content.Intent
 import dev.antomanc.ameki.core.data.sync.SyncError
 import dev.antomanc.ameki.core.data.widget.WidgetData
 import dev.antomanc.ameki.core.ui.AppRequest
+import dev.antomanc.ameki.core.ui.ForecastView
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -30,12 +31,17 @@ enum class WidgetState {
 
 internal fun WidgetData.hasData(need: WidgetNeed, now: Instant): Boolean {
     val s = weather?.snapshot ?: return false
+    fun hasDays(): Boolean {
+        val today = now.atZone(s.timeZone).toLocalDate()
+        return s.daily.any { it.date >= today }
+    }
+    fun hasForecast(): Boolean = s.current != null || s.hoursFrom(now).isNotEmpty() || hasDays()
     return when (need) {
         WidgetNeed.CURRENT -> s.current != null
         WidgetNeed.HOURLY -> s.hoursFrom(now).isNotEmpty()
-        WidgetNeed.DAILY -> s.daily.isNotEmpty()
-        WidgetNeed.RAIN -> s.nowcast.isNotEmpty() || s.hourly.isNotEmpty() || s.current != null || s.daily.isNotEmpty()
-        WidgetNeed.ANY -> s.current != null || s.hourly.isNotEmpty() || s.daily.isNotEmpty()
+        WidgetNeed.DAILY -> hasDays()
+        WidgetNeed.RAIN -> hasForecast() || ForecastView(s, now, settings.refreshIntervalMinutes).rainSlots.isNotEmpty()
+        WidgetNeed.ANY -> hasForecast()
     }
 }
 

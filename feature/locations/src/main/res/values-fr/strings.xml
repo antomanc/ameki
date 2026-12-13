@@ -24,4 +24,5 @@
     <string name="clear_search">Effacer la recherche</string>
     <string name="reorder_place">Faites glisser pour réorganiser %1$s</string>
     <string name="places_empty_hint">Recherchez ci-dessus pour ajouter vos villes favorites.</string>
+    <string name="retry_search">Réessayer</string>
 </resources>

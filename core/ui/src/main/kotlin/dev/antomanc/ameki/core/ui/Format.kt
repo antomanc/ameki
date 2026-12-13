@@ -56,6 +56,10 @@ class TimeFormatter(private val context: Context, private val format: TimeFormat
         if (instant.atZone(zone).toLocalDate() == now.atZone(zone).toLocalDate()) time(instant, zone)
         else "${dateMedium(instant.atZone(zone).toLocalDate())} ${time(instant, zone)}"
 
+    /** Unambiguous day + month for a stamp that cannot fit a full date with time. */
+    fun shortDate(instant: Instant, zone: ZoneId): String =
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale).format(instant.atZone(zone))
+
     fun weekdayShort(date: LocalDate): String =
         date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).replaceFirstChar { it.titlecase(locale) }
 

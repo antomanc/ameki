@@ -24,7 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +51,8 @@ fun GoogleKeySetup(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var key by rememberSaveable { mutableStateOf("") }
+    // Never persist an unverified API key into Activity saved state or prefill it after removal.
+    var key by remember(hasKey) { mutableStateOf("") }
     Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
         if (hasKey && check !is KeyCheck.Invalid) {
             Text(stringResource(R.string.key_saved), style = MaterialTheme.typography.titleMedium)
@@ -78,7 +79,7 @@ fun GoogleKeySetup(
         }) { Text(stringResource(R.string.key_open_console)) }
         Spacer(Modifier.size(12.dp))
         OutlinedTextField(
-            value = key, onValueChange = { key = it },
+            value = key, onValueChange = { key = it }, enabled = check != KeyCheck.Checking,
             label = { Text(stringResource(R.string.key_field)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
@@ -88,7 +89,7 @@ fun GoogleKeySetup(
             supportingText = (check as? KeyCheck.Invalid)?.let { { Text(stringResource(keyError(it.error))) } },
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { onSubmit(key) }, enabled = key.isNotBlank() && check != KeyCheck.Checking) { Text(stringResource(R.string.key_verify)) }
+            Button(onClick = { onSubmit(key.trim()) }, enabled = key.isNotBlank() && check != KeyCheck.Checking) { Text(stringResource(R.string.key_verify)) }
             when (check) {
                 KeyCheck.Checking -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 KeyCheck.Valid -> Text(stringResource(R.string.key_valid), color = MaterialTheme.colorScheme.primary)

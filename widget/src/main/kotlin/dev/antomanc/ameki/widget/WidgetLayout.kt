@@ -19,6 +19,14 @@ internal object WidgetLayout {
         else -> 12.dp
     }
 
+    /** A zero vertical inset keeps 48 dp targets intact, but never let text hit a rounded edge. */
+    fun sideInset(size: DpSize): Dp = when {
+        padding(size) > 0.dp -> 0.dp
+        size.width < 150.dp -> 7.dp
+        size.height < 90.dp -> 6.dp // (250 − 2 × 6 − 46) / 4 = 48 dp per hour
+        else -> 10.dp
+    }
+
     enum class Compact { ROW, DIAL, DIAL_AND_TEXT }
 
     fun compact(size: DpSize): Compact = when {
@@ -68,13 +76,13 @@ internal object WidgetLayout {
 
     fun complete(size: DpSize, hasAlert: Boolean): Complete {
         val dense = size.height < 240.dp
-        val large = size.height >= 300.dp
+        val large = size.height >= 300.dp && !hasAlert
         return Complete(
             dense = dense,
             large = large,
-            dial = if (dense) 64.dp else if (large) 112.dp else 88.dp,
-            temperatureSp = if (dense) 22 else if (large) 32 else 26,
-            hours = Hours(count = if (size.width >= 300.dp) 7 else 6, tiny = dense, compact = !large, large = large, rain = !dense),
+            dial = if (dense || hasAlert) 64.dp else if (large) 92.dp else 80.dp,
+            temperatureSp = if (dense || hasAlert) 22 else if (large) 30 else 26,
+            hours = Hours(count = if (size.width >= 300.dp) 6 else 4, tiny = dense && hasAlert, compact = !large, large = large, rain = !dense || !hasAlert),
             dayRows = rowsIn(size.height - if (hasAlert) 220.dp else 180.dp),
         )
     }
@@ -89,9 +97,10 @@ internal object WidgetLayout {
     /** At large font sizes: fewer, full-height rows, none on a 1-row widget. */
     data class LargeFont(val dense: Boolean, val rows: Int)
 
-    fun largeFont(size: DpSize): LargeFont {
+    fun largeFont(size: DpSize, fontScale: Float = 1.3f): LargeFont {
         val dense = size.height < 150.dp
-        val rows = if (size.height < 90.dp) 0 else rowsIn(size.height - if (dense) 50.dp else 75.dp)
+        val reserved = if (dense) 50.dp else if (fontScale > 1.6f) 96.dp else 75.dp
+        val rows = if (size.height < 90.dp) 0 else rowsIn(size.height - reserved)
         return LargeFont(dense, rows)
     }
 

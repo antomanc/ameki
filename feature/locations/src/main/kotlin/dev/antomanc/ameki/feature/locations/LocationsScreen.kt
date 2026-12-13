@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -116,7 +119,7 @@ fun LocationsRoute(onBack: () -> Unit, onOpenPlace: (Long) -> Unit, viewModel: L
         },
     ) { padding ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+            Modifier.padding(padding).imePadding().fillMaxWidth().wrapContentWidth().widthIn(max = 680.dp).fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "search") { PlaceSearch(search, viewModel::onQuery, { viewModel.add(it, onOpenPlace) }) }
@@ -268,10 +271,13 @@ private fun PlaceRow(
     var menu by remember { mutableStateOf(false) }
     val snap = pw.snapshot
     val cur = snap?.current
-    val today = snap?.daily?.firstOrNull()
+    val today = snap?.today(now)
+    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+    val stale = cur != null && !snap.currentIsFresh(now)
     val conditionText = cur?.let { stringResource(it.condition.label(it.isDaytime)) }
     val localTime = snap?.let { fmt.time(now, it.timeZone) }
-    val metaLine = listOfNotNull(localTime, conditionText ?: pw.place.subtitle).joinToString(" · ").takeIf { it.isNotEmpty() }
+    val stamp = if (stale) snap.updatedAt?.let { stringResource(UiR.string.updated_stale, fmt.timestamp(it, snap.timeZone, now)) } else null
+    val metaLine = listOfNotNull(stamp ?: localTime, conditionText ?: pw.place.subtitle).joinToString(" · ").takeIf { it.isNotEmpty() }
 
     Row(
         Modifier
@@ -286,12 +292,16 @@ private fun PlaceRow(
             Icon(Icons.Outlined.LocationOn, null, Modifier.padding(end = 10.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary)
         }
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = if (largeText) 3 else 2, overflow = TextOverflow.Ellipsis)
             metaLine?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (largeText) 4 else 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (largeText) cur?.let {
+                Text(units.temp(it.temperature), style = MaterialTheme.typography.titleLarge)
+                today?.let { d -> Text("${units.temp(d.temperatureMin)} / ${units.temp(d.temperatureMax)}", style = MaterialTheme.typography.bodyMedium) }
             }
         }
-        cur?.let {
+        if (!largeText) cur?.let {
             WeatherIcon(it.condition, it.isDaytime, size = 32.dp)
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 8.dp, end = 4.dp)) {
                 Text(units.temp(it.temperature), style = MaterialTheme.typography.titleLarge)

@@ -20,9 +20,9 @@
     <string name="tab_precipitation">Regen</string>
     <string name="tab_wind">Wind</string>
     <string name="tab_humidity">Luftfeuchte</string>
-    <string name="chart_precip_total">Summe der nächsten 24 Stunden</string>
-    <string name="chart_wind_max">Am stärksten in den nächsten 24 Stunden</string>
-    <string name="chart_humidity_avg">Durchschnitt der nächsten 24 Stunden</string>
+    <string name="chart_precip_total">Summe · %1$d h</string>
+    <string name="chart_wind_max">Windspitze · %1$d h</string>
+    <string name="chart_humidity_avg">Durchschnitt · %1$d h</string>
     <string name="humidity">Luftfeuchte</string>
     <string name="dew_point">Taupunkt %1$s</string>
     <string name="pressure">Luftdruck</string>
@@ -88,8 +88,8 @@
     <string name="chart_coverage">%1$d von %2$d Stunden verfügbar</string>
     <string name="chart_peak">Höchstwert um %1$s</string>
     <string name="tab_uv">UV</string>
-    <string name="chart_uv_max">Höchstwert der nächsten 24 Stunden</string>
-    <string name="chart_scrub_hint">Tippen und ziehen, um Werte zu sehen</string>
+    <string name="chart_uv_max">Höchstwert · %1$d h</string>
+    <string name="chart_scrub_hint">Tippen oder halten und ziehen</string>
     <string name="cloud_cover">Bewölkung</string>
     <string name="cloud_clear">Klarer Himmel</string>
     <string name="cloud_partly">Teilweise bewölkt</string>

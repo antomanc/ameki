@@ -26,6 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.heightIn
+import dev.antomanc.ameki.core.model.Nowcast
+import dev.antomanc.ameki.core.ui.components.RainDot
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,14 +79,66 @@ import dev.antomanc.ameki.core.ui.theme.LocalInstrumentColors
 import java.time.Instant
 import kotlin.math.abs
 
+/** Trace amounts are common in 15-minute slots. Never round a positive reading down to "0". */
+internal fun Units.intervalAmount(mm: Double): String {
+    val converted = precipitation.convert(mm)
+    return when {
+        mm <= 0.0 -> precipitation(mm)
+        precipitation == dev.antomanc.ameki.core.model.PrecipitationUnit.INCH && converted < 0.01 ->
+            if (converted < 0.001) "< %.3f in".format(0.001) else "%.3f in".format(converted)
+        precipitation == dev.antomanc.ameki.core.model.PrecipitationUnit.MILLIMETER && mm < 0.1 ->
+            if (mm < 0.01) "< %.2f mm".format(0.01) else "%.2f mm".format(mm)
+        else -> precipitation(mm)
+    }
+}
+
 @Composable
-internal fun RainOutlookSummary(view: ForecastView, fmt: TimeFormatter) {
-    Text(
-        view.rainText(LocalContext.current, fmt, short = false),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-    )
+internal fun RainOutlookSummary(view: ForecastView, fmt: TimeFormatter, units: Units) {
+    val slots = view.rainSlots.filter { it.time < view.now + Nowcast.HORIZON }
+    var expanded by remember(view.snapshot.timeZone, slots.isNotEmpty()) { mutableStateOf(false) }
+    val outlook = view.rainText(LocalContext.current, fmt, short = false)
+    val action = stringResource(R.string.rain_steps)
+    val compact = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+    val target = if (slots.isNotEmpty()) Modifier.clickable(role = Role.Button, onClickLabel = action) { expanded = true }
+        else Modifier
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MaterialTheme.shapes.medium).then(target).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(outlook, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        if (slots.isNotEmpty()) {
+            if (!compact) {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    view.rainBins(8).forEach { mm ->
+                        RainDot(mm?.let { (Nowcast.intensity(it) * 100).toInt() }, max = 10.dp)
+                    }
+                }
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
+        }
+    }
+    if (expanded && slots.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { expanded = false },
+            title = { Text(stringResource(R.string.rain_next)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(action, style = MaterialTheme.typography.labelLarge)
+                    slots.forEach { slot ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) { },
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(fmt.time(slot.time, view.snapshot.timeZone), Modifier.weight(1f))
+                            RainDot((Nowcast.intensity(slot.precipitation) * 100).toInt(), max = 18.dp)
+                            Text(units.intervalAmount(slot.precipitation), style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { expanded = false }) { Text(stringResource(R.string.close)) } },
+        )
+    }
 }
 
 @Composable
@@ -225,7 +282,7 @@ internal fun DayTemperatureChart(
     val sunrise = day.sunrise
     val sunset = day.sunset
     val haptic = LocalHapticFeedback.current
-    var scrubbedIndex by remember(day.date, hours.size) { mutableStateOf<Int?>(null) }
+    var scrubbedIndex by remember(day.date, hours.firstOrNull()?.time, hours.size) { mutableStateOf<Int?>(null) }
     val scrubbed = scrubbedIndex?.let { hours.getOrNull(it) }
 
     val startSec = day.date.atStartOfDay(s.timeZone).toEpochSecond().toDouble()
@@ -265,14 +322,7 @@ internal fun DayTemperatureChart(
                     minLines = 2,
                     modifier = Modifier.weight(1f),
                 )
-                if (hasData && scrubbed == null) {
-                    Text(
-                        stringResource(R.string.chart_scrub_hint),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
+                InspectHint(scrubbed != null, hasData) { scrubbedIndex = null }
             }
             if (placeholderAlpha > 0f) {
                 Column(
@@ -322,7 +372,15 @@ internal fun DayTemperatureChart(
                     )
                 },
         ) {
-            Canvas(Modifier.fillMaxSize().semantics { contentDescription = if (hasData) summary else loadingLabel }) {
+            Canvas(Modifier.fillMaxSize().testTag("temperature-inspector").forecastInspector(
+                stringResource(R.string.day_temperature),
+                when {
+                    !hasData -> loadingLabel
+                    scrubbed != null -> "${fmt.time(scrubbed.time, s.timeZone)}, ${units.temp(scrubbed.temperature)}, ${stringResource(scrubbed.condition.label(scrubbed.isDaytime))}"
+                    else -> summary
+                },
+                if (hasData) hours.indices.toList() else emptyList(), scrubbedIndex,
+            ) { scrubbedIndex = it }) {
                 if (placeholderAlpha > 0f) {
                     drawRoundRect(placeholder.copy(alpha = placeholder.alpha * placeholderAlpha), cornerRadius = CornerRadius(8.dp.toPx()))
                 }

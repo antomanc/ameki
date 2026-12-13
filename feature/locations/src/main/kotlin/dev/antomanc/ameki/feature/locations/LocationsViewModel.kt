@@ -45,11 +45,15 @@ class LocationsViewModel(
 
     private val _search = MutableStateFlow(SearchState())
     val search: StateFlow<SearchState> = _search.asStateFlow()
-    private val query = MutableStateFlow("")
+    private val query = MutableStateFlow(SearchRequest(""))
+
+    /** Identity matters: retrying the very same query must emit even after a failure. */
+    private class SearchRequest(val text: String)
 
     init {
         viewModelScope.launch {
-            query.collectLatest { q ->
+            query.collectLatest { request ->
+                val q = request.text
                 if (q.trim().length < 2) return@collectLatest
                 delay(300)
                 val result: Result<List<PlaceSearchResult>> = try {
@@ -59,7 +63,7 @@ class LocationsViewModel(
                 } catch (error: Exception) {
                     Result.failure(error)
                 }
-                if (_search.value.query == q) _search.value = _search.value.copy(
+                if (query.value === request) _search.value = _search.value.copy(
                     results = result.getOrDefault(emptyList()), searching = false, failed = result.isFailure,
                 )
             }
@@ -68,7 +72,7 @@ class LocationsViewModel(
 
     fun onQuery(q: String) {
         _search.value = SearchState(query = q, searching = q.trim().length >= 2)
-        query.value = q
+        query.value = SearchRequest(q)
     }
 
     /** Adds the place, fetches its weather, and reports the new id. */

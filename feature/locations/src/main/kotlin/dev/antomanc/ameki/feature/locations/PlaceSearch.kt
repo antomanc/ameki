@@ -1,6 +1,12 @@
 package dev.antomanc.ameki.feature.locations
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,20 +47,26 @@ fun PlaceSearch(state: SearchState, onQuery: (String) -> Unit, onPick: (PlaceSea
             singleLine = true,
             shape = shapes.large,
             placeholder = { Text(stringResource(R.string.search_city)) },
-            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            leadingIcon = {
+                Crossfade(state.searching, animationSpec = tween(130), label = "search-progress") { loading ->
+                    if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    else Icon(Icons.Outlined.Search, null)
+                }
+            },
             trailingIcon = {
-                when {
-                    state.searching -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    state.query.isNotEmpty() -> IconButton(onClick = { onQuery("") }) {
-                        Icon(Icons.Outlined.Close, stringResource(R.string.clear_search))
-                    }
+                if (state.query.isNotEmpty()) IconButton(onClick = { onQuery("") }) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.clear_search))
                 }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+            keyboardActions = KeyboardActions(onSearch = {
+                keyboard?.hide()
+                if (state.failed) onQuery(state.query)
+            }),
         )
         if (state.failed) {
-            Text(stringResource(R.string.search_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
+            Text(stringResource(R.string.search_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite })
+            TextButton(onClick = { onQuery(state.query) }) { Text(stringResource(R.string.retry_search)) }
         } else if (!state.searching && state.query.trim().length >= 2 && state.results.isEmpty()) {
             Text(stringResource(R.string.search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
         }
